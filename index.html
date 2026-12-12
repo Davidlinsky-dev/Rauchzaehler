@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<title>Rauchkonto</title>
+<meta name="claude:search" content="Ein Zigaretten-Zähler als Handy-App: ein grosser glühender Knopf, bei jedem Tippen steigt der Betrag in Schweizer Franken. Zeigt Tages-, Wochen- und Monatsstatistik, ein 14-Tage-Balkendiagramm, die Zeit seit der letzten Zigarette, eine Jahreshochrechnung und was man sich stattdessen hätte kaufen können. Dunkles Design mit Glut- und Rauchanimation, ähnlich einem Ausgaben-Tracker oder Klick-Zähler.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rauchkonto">
+<meta name="theme-color" content="#0d0b0a">
+<link rel="apple-touch-icon" id="ati" href="">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d0b0a;--card:#191513;--line:#2a2421;--ink:#f6eee8;--mute:#a39088;--ember:#ff5a1f;--glow:#ffb347;--ash:#6c625d}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.5 Sora,system-ui,-apple-system,sans-serif;overflow-x:clip;touch-action:manipulation;-webkit-user-select:none;user-select:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(env(safe-area-inset-bottom) + 24px) env(safe-area-inset-left)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:2px solid var(--glow);outline-offset:3px}
+.wrap{max-width:520px;margin:0 auto;padding:0 18px}
+.num{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 0 4px}
+header h1{font-size:18px;font-weight:800;margin:0;letter-spacing:-.01em}
+header h1 span{color:var(--ember)}
+.icon{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--card);border:1px solid var(--line)}
+.hero{text-align:center;padding:10px 0 0}
+.hero small{color:var(--mute);font-size:14px}
+.total{font-size:clamp(44px,14vw,64px);font-weight:800;line-height:1.05;letter-spacing:-.03em;margin:4px 0 2px}
+.total i{font-style:normal;font-size:.42em;color:var(--mute);font-weight:600;margin-right:6px;vertical-align:.55em}
+.sub{color:var(--mute);font-size:15px}
+.sub b{color:var(--ink)}
+</style>
+<div class="wrap">
+<header>
+  <h1>Rauch<span>konto</span></h1>
+  <button class="icon" id="openSet" aria-label="Einstellungen">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+  </button>
+</header>
+<section class="hero">
+  <small>Total verraucht</small>
+  <div class="total num"><i>CHF</i><span id="total">0.00</span></div>
+  <div class="sub num">Heute <b id="todayN">0</b> Stück · <b id="todayC">CHF 0.00</b></div>
+</section>
+</div>
+
+<style>
+.stage{position:relative;height:min(62vw,300px);display:grid;place-items:center;margin:18px 0 6px}
+.btn{position:relative;width:min(56vw,240px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 38%,#3a2a22,#1a1310 70%);border:1px solid #3d2c24;box-shadow:0 0 0 10px #15100e,0 0 60px -10px rgba(255,90,31,.35),inset 0 -10px 30px rgba(0,0,0,.6);display:grid;place-items:center;transition:transform .12s}
+.btn:active{transform:scale(.95)}
+.btn.hit{animation:pulse .6s}
+@keyframes pulse{0%{box-shadow:0 0 0 10px #15100e,0 0 90px 10px rgba(255,120,40,.8),inset 0 -10px 30px rgba(0,0,0,.6)}100%{box-shadow:0 0 0 10px #15100e,0 0 60px -10px rgba(255,90,31,.35),inset 0 -10px 30px rgba(0,0,0,.6)}}
+.cig{width:62%;height:auto;transform:rotate(-30deg)}
+.tip{animation:glow 2.4s ease-in-out infinite}
+@keyframes glow{50%{opacity:.6}}
+.btn b{position:absolute;bottom:20%;font-size:13px;font-weight:600;color:var(--mute)}
+.smoke{position:absolute;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle,rgba(220,210,200,.45),transparent 70%);pointer-events:none;animation:rise 2.2s ease-out forwards}
+@keyframes rise{to{transform:translate(var(--dx),-170px) scale(4);opacity:0}}
+.plus{position:absolute;font-weight:800;font-size:26px;color:var(--glow);pointer-events:none;animation:up 1.1s ease-out forwards;text-shadow:0 0 18px rgba(255,140,40,.7)}
+@keyframes up{from{transform:translateY(0);opacity:1}to{transform:translateY(-90px);opacity:0}}
+.since{text-align:center;color:var(--mute);font-size:14px;margin:0 0 4px}
+.since b{color:var(--ink);font-weight:600}
+.undo{display:block;margin:6px auto 0;padding:10px 18px;min-height:44px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:14px;color:var(--mute)}
+.undo:disabled{opacity:.35}
+</style>
+<div class="wrap">
+<div class="stage" id="stage">
+  <button class="btn" id="light" aria-label="Zigarette anzünden">
+    <svg class="cig" viewBox="0 0 200 40" aria-hidden="true">
+      <rect x="10" y="10" width="140" height="20" rx="3" fill="#efe7df"/>
+      <rect x="10" y="10" width="44" height="20" rx="3" fill="#d98a3d"/>
+      <g fill="#b86b26" opacity=".5"><circle cx="20" cy="16" r="1.4"/><circle cx="32" cy="23" r="1.4"/><circle cx="44" cy="15" r="1.4"/></g>
+      <rect x="150" y="10" width="16" height="20" fill="#7a6e68"/>
+      <rect class="tip" x="164" y="10" width="10" height="20" rx="4" fill="var(--ember)"/>
+      <circle class="tip" cx="170" cy="20" r="14" fill="var(--ember)" opacity=".25"/>
+    </svg>
+    <b>Tippen beim Anzünden</b>
+  </button>
+</div>
+<p class="since" id="since">Noch keine Zigarette erfasst</p>
+<button class="undo" id="undo" disabled>Letzte rückgängig machen</button>
+</div>
+
+<style>
+h2{font-size:15px;font-weight:600;color:var(--mute);margin:28px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.tile small{display:block;color:var(--mute);font-size:13px}
+.tile strong{display:block;font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.2;margin-top:2px}
+.tile span{font-size:13px;color:var(--mute)}
+.tile.hot strong{color:var(--glow)}
+</style>
+<div class="wrap">
+<h2>Übersicht</h2>
+<div class="grid num" id="tiles"></div>
+</div>
+
+<style>
+.chart{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 12px 10px}
+.bars{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:5px;align-items:end;height:130px}
+.bar{position:relative;background:#3a2c25;border-radius:6px 6px 3px 3px;min-height:3px;transition:height .4s}
+.bar.now{background:linear-gradient(var(--glow),var(--ember))}
+.bar em{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-style:normal;font-size:11px;color:var(--mute)}
+.days{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:5px;margin-top:6px;text-align:center;font-size:11px;color:var(--ash)}
+.days .now{color:var(--glow);font-weight:600}
+.proj{margin-top:10px;background:linear-gradient(135deg,#2a1409,#1b100b);border:1px solid #4a2412;border-radius:18px;padding:16px}
+.proj small{color:#d9a483;font-size:13px}
+.proj strong{display:block;font-size:30px;font-weight:800;letter-spacing:-.02em;color:var(--glow)}
+.proj p{margin:2px 0 0;font-size:14px;color:#c9b2a6}
+</style>
+<div class="wrap">
+<h2>Letzte 14 Tage</h2>
+<div class="chart">
+  <div class="bars num" id="bars"></div>
+  <div class="days" id="days"></div>
+</div>
+<div class="proj num">
+  <small>Hochrechnung bei deinem Tempo (Ø 7 Tage)</small>
+  <strong id="projY">CHF 0.00 / Jahr</strong>
+  <p id="projT"></p>
+</div>
+</div>
+
+<style>
+.swap{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none}
+.swap::-webkit-scrollbar{display:none}
+.item{flex:0 0 46%;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.item svg{width:34px;height:34px;color:var(--glow)}
+.item strong{display:block;font-size:26px;font-weight:800;margin-top:6px}
+.item span{font-size:13px;color:var(--mute)}
+.foot{color:var(--ash);font-size:12px;text-align:center;margin:26px 0 0}
+</style>
+<div class="wrap">
+<h2>Dafür hättest du bekommen</h2>
+<div class="swap num" id="swap"></div>
+<p class="foot">Daten bleiben nur auf diesem Gerät gespeichert. Backup unter Einstellungen.</p>
+</div>
+
+<style>
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.sheet.open{display:flex}
+.panel{width:100%;max-width:520px;background:#16120f;border-top:1px solid var(--line);border-radius:24px 24px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom) + 20px);max-height:88vh;overflow:auto}
+.panel h3{margin:0 0 14px;font-size:20px;font-weight:800}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.row label{font-size:15px}
+.row input[type=number]{width:110px;font:16px Sora,sans-serif;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:10px;text-align:right}
+.pill{min-height:44px;padding:10px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:14px}
+.pill.danger{color:#ff6b5a;border-color:#4a1f1a}
+.pill.go{background:var(--ember);border-color:var(--ember);color:#1a0c05;font-weight:600}
+textarea{width:100%;height:90px;margin-top:10px;font:13px/1.4 ui-monospace,monospace;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px;-webkit-user-select:text;user-select:text}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translate(-50%,120px);background:#2a201b;border:1px solid var(--line);padding:12px 18px;border-radius:14px;font-size:14px;transition:transform .3s;z-index:10}
+.toast.show{transform:translate(-50%,0)}
+</style>
+<div class="sheet" id="sheet">
+  <div class="panel" role="dialog" aria-label="Einstellungen">
+    <h3>Einstellungen</h3>
+    <div class="row"><label for="price">Preis pro Zigarette (CHF)</label><input id="price" type="number" step="0.05" min="0" inputmode="decimal"></div>
+    <div class="row"><label for="goal">Tageslimit (Stück, 0 = aus)</label><input id="goal" type="number" step="1" min="0" inputmode="numeric"></div>
+    <div class="row"><span>Backup</span><button class="pill" id="exp">Kopieren</button></div>
+    <textarea id="io" placeholder="Hier ein Backup einfügen, um es wiederherzustellen"></textarea>
+    <div class="row" style="border:0"><button class="pill" id="imp">Backup laden</button><button class="pill danger" id="reset">Alles löschen</button></div>
+    <p class="note">Preisänderungen gelten nur für neue Einträge. Bisherige behalten ihren Preis.</p>
+    <div class="row" style="border:0;justify-content:flex-end"><button class="pill go" id="close">Fertig</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const KEY='rauchkonto.v1';
+const $=id=>document.getElementById(id);
+const fmt=new Intl.NumberFormat('de-CH',{minimumFractionDigits:2,maximumFractionDigits:2});
+const chf=v=>'CHF '+fmt.format(v);
+let S={ev:[],price:0.5,goal:0};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+const dayStart=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x.getTime()};
+const sum=a=>a.reduce((s,e)=>s+e[1],0);
+const since=t=>S.ev.filter(e=>e[0]>=t);
+
+const ITEMS=[
+ ['Kaffees','à CHF 4.50',4.5,'<path d="M5 8h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10h2a2 2 0 0 1 0 4h-2M8 3v2M11 3v2"/>'],
+ ['Döner','à CHF 12.–',12,'<path d="M4 9c0-3 4-5 8-5s8 2 8 5H4zM4 13h16M5 17h14l-1 3H6z"/>'],
+ ['Kinotickets','à CHF 19.–',19,'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M9 6v12M15 6v12"/>'],
+ ['Pizzen','à CHF 22.–',22,'<path d="M12 3l9 16H3zM9 13h.01M13 11h.01M12 16h.01"/>'],
+ ['Monate Netflix','à CHF 18.90',18.9,'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/>'],
+ ['PS5-Games','à CHF 79.–',79,'<path d="M6 9h12a4 4 0 0 1 3 6l-1 2a2 2 0 0 1-3 0l-2-2H9l-2 2a2 2 0 0 1-3 0l-1-2a4 4 0 0 1 3-6zM8 12v2M7 13h2M16 12h.01M18 13h.01"/>'],
+ ['GA-Monate 2. Kl.','à CHF 340.–',340,'<rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16M8 21l2-3M16 21l-2-3M8 14h.01M16 14h.01"/>'],
+];
+
+function render(){
+ const now=Date.now(),t0=dayStart(now);
+ const d=new Date(t0);const wk=t0-((d.getDay()+6)%7)*864e5;
+ const mo=new Date(d.getFullYear(),d.getMonth(),1).getTime();
+ const today=since(t0),week=since(wk),month=since(mo);
+ const total=sum(S.ev);
+ countTo($('total'),total);
+ $('todayN').textContent=today.length;
+ $('todayC').textContent=chf(sum(today));
+ const last7=since(t0-6*864e5);
+ const days7=Math.max(1,Math.min(7,S.ev.length?Math.ceil((now-S.ev[0][0])/864e5):1));
+ const avgN=last7.length/days7,avgC=sum(last7)/days7;
+ const over=S.goal>0&&today.length>S.goal;
+ $('tiles').innerHTML=[
+  ['Heute',today.length+' Stk',S.goal>0?`Limit ${S.goal}`+(over?' überschritten':''):chf(sum(today)),over],
+  ['Diese Woche',chf(sum(week)),week.length+' Stück'],
+  ['Dieser Monat',chf(sum(month)),month.length+' Stück'],
+  ['Ø pro Tag',avgN.toFixed(1)+' Stk',chf(avgC)],
+ ].map(([a,b,c,h])=>`<div class="tile${h?' hot':''}"><small>${a}</small><strong>${b}</strong><span>${c}</span></div>`).join('');
+ // chart
+ const cols=[];for(let i=13;i>=0;i--){const s=t0-i*864e5;cols.push({s,n:S.ev.filter(e=>e[0]>=s&&e[0]<s+864e5).length})}
+ const max=Math.max(1,...cols.map(c=>c.n));
+ const wd=['So','Mo','Di','Mi','Do','Fr','Sa'];
+ $('bars').innerHTML=cols.map((c,i)=>`<div class="bar${i==13?' now':''}" style="height:${c.n/max*100}%">${c.n?`<em>${c.n}</em>`:''}</div>`).join('');
+ $('days').innerHTML=cols.map((c,i)=>`<span class="${i==13?'now':''}">${wd[new Date(c.s).getDay()]}</span>`).join('');
+ const y=avgC*365;
+ $('projY').textContent=chf(y)+' / Jahr';
+ $('projT').textContent=avgN?`≈ ${Math.round(avgN*365).toLocaleString('de-CH')} Zigaretten · ${chf(avgC*30.4)} pro Monat`:'Noch zu wenig Daten';
+ $('swap').innerHTML=ITEMS.map(([n,p,v,ic])=>`<div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ic}</svg><strong>${(total/v).toFixed(total/v<10?1:0)}</strong><span>${n} ${p}</span></div>`).join('');
+ $('undo').disabled=!S.ev.length;
+ tick();
+}
+
+let shown=0,raf;
+function countTo(el,to){
+ cancelAnimationFrame(raf);const from=shown,st=performance.now();
+ const step=t=>{const k=Math.min(1,(t-st)/450),v=from+(to-from)*(1-(1-k)**3);el.textContent=fmt.format(v);shown=v;if(k<1)raf=requestAnimationFrame(step);else shown=to};
+ raf=requestAnimationFrame(step);
+}
+
+function tick(){
+ if(!S.ev.length){$('since').textContent='Noch keine Zigarette erfasst';return}
+ let s=Math.floor((Date.now()-S.ev[S.ev.length-1][0])/1000);
+ const h=Math.floor(s/3600),m=Math.floor(s%3600/60);s%=60;
+ const p=(h?h+'h ':'')+(h||m?m+'m ':'')+s+'s';
+ $('since').innerHTML='Letzte vor <b class="num">'+p+'</b>';
+}
+setInterval(tick,1000);
+
+function fx(){
+ const st=$('stage'),r=st.getBoundingClientRect();
+ for(let i=0;i<7;i++){const p=document.createElement('div');p.className='smoke';p.style.left=(r.width/2-13+(Math.random()*40-20))+'px';p.style.top=(r.height*0.35)+'px';p.style.setProperty('--dx',(Math.random()*80-40)+'px');p.style.animationDelay=(i*0.08)+'s';st.appendChild(p);setTimeout(()=>p.remove(),2600)}
+ const t=document.createElement('div');t.className='plus num';t.textContent='+'+fmt.format(S.price);t.style.top=(r.height*0.15)+'px';st.appendChild(t);setTimeout(()=>t.remove(),1200);
+ const b=$('light');b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');
+ try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}
+}
+
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),1800)}
+
+$('light').addEventListener('click',()=>{
+ S.ev.push([Date.now(),S.price]);save();fx();render();
+ const t0=dayStart(Date.now()),n=since(t0).length;
+ if(S.goal>0&&n===S.goal+1)toast('Tageslimit von '+S.goal+' überschritten');
+});
+$('undo').addEventListener('click',()=>{if(!S.ev.length)return;S.ev.pop();save();render();toast('Letzter Eintrag entfernt')});
+
+const sheet=$('sheet');
+$('openSet').addEventListener('click',()=>{$('price').value=S.price.toFixed(2);$('goal').value=S.goal||0;$('io').value='';sheet.classList.add('open')});
+const close=()=>{sheet.classList.remove('open');armed=false;$('reset').textContent='Alles löschen'};
+$('close').addEventListener('click',close);
+sheet.addEventListener('click',e=>{if(e.target===sheet)close()});
+$('price').addEventListener('change',e=>{const v=parseFloat(e.target.value);if(v>=0){S.price=Math.round(v*100)/100;save();render()}});
+$('goal').addEventListener('change',e=>{const v=parseInt(e.target.value)||0;S.goal=Math.max(0,v);save();render()});
+$('exp').addEventListener('click',async()=>{const txt=JSON.stringify(S);$('io').value=txt;try{await navigator.clipboard.writeText(txt);toast('Backup kopiert')}catch(e){$('io').select();toast('Text markiert – bitte kopieren')}});
+$('imp').addEventListener('click',()=>{try{const o=JSON.parse($('io').value);if(!Array.isArray(o.ev))throw 0;S={ev:o.ev,price:+o.price||0.5,goal:+o.goal||0};shown=0;save();render();toast('Backup geladen');close()}catch(e){toast('Ungültiges Backup')}});
+let armed=false;
+$('reset').addEventListener('click',()=>{if(!armed){armed=true;$('reset').textContent='Wirklich? Nochmals tippen';return}S.ev=[];save();shown=0;render();close();toast('Alles gelöscht')});
+
+// Homescreen-Icon erzeugen
+try{const c=document.createElement('canvas');c.width=c.height=180;const g=c.getContext('2d');
+ g.fillStyle='#0d0b0a';g.fillRect(0,0,180,180);
+ const rg=g.createRadialGradient(90,90,10,90,90,90);rg.addColorStop(0,'rgba(255,120,40,.55)');rg.addColorStop(1,'rgba(255,90,31,0)');g.fillStyle=rg;g.fillRect(0,0,180,180);
+ g.translate(90,90);g.rotate(-Math.PI/6);g.fillStyle='#efe7df';g.fillRect(-70,-11,110,22);g.fillStyle='#d98a3d';g.fillRect(-70,-11,34,22);g.fillStyle='#ff5a1f';g.fillRect(40,-11,14,22);
+ $('ati').href=c.toDataURL('image/png')}catch(e){}
+
+render();
+}
+</script>
+</body>
+</html>
