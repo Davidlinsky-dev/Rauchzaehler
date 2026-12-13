@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Rauchkonto</title>
-<meta name="claude:search" content="Ein Zigaretten-Zähler als Handy-App: ein grosser glühender Knopf, bei jedem Tippen steigt der Betrag in Schweizer Franken. Mit Auslösern, bearbeitbarem Verlauf, mehreren Marken, Tageszeit-Heatmap, Verlauf über 14 Tage, 30 Tage und 12 Monate, Rekorden, Pausenziel, Sparmodus mit Sparziel, Erfolgen und CSV-Export. Dunkles oder helles Design mit Glut- und Rauchanimation, ähnlich einem Ausgaben-Tracker.">
+<meta name="claude:search" content="Ein Zigaretten-Zähler als Handy-App zum Reduzieren: grosser Knopf mit wählbarem Symbol, Betrag in Schweizer Franken, Reduktionsplan mit sinkendem Tageslimit, Rangsystem von Holz bis Caretaker, Erfolge, Gesundheitsfakten, Heatmap und Sparmodus. In Deutsch, Englisch, Französisch und Italienisch.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -13,15 +13,12 @@
 <meta name="theme-color" content="#f7f3f0" media="(prefers-color-scheme: light)">
 <link rel="apple-touch-icon" id="ati" href="">
 <style>
-/* Schrift lokal: funktioniert offline und sendet keine Daten an Dritte */
 @font-face{font-family:Sora;font-weight:400;font-display:swap;src:url(fonts/sora-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:Sora;font-weight:600;font-display:swap;src:url(fonts/sora-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:Sora;font-weight:800;font-display:swap;src:url(fonts/sora-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:Sora;font-weight:400;font-display:swap;src:url(fonts/sora-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C0,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:Sora;font-weight:600;font-display:swap;src:url(fonts/sora-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C0,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:Sora;font-weight:800;font-display:swap;src:url(fonts/sora-latin-ext-800-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C0,U+2C60-2C7F,U+A720-A7FF}
-</style>
-<style>
 :root{color-scheme:light dark;
 --bg:light-dark(#f7f3f0,#0d0b0a);--card:light-dark(#fff,#191513);--line:light-dark(#ebe1db,#2a2421);--ink:light-dark(#1d1512,#f6eee8);--mute:light-dark(#7a6a63,#a39088);--ash:light-dark(#a4958e,#6c625d);
 --ember:light-dark(#e8480f,#ff5a1f);--glow:light-dark(#c9620a,#ffb347);--good:light-dark(#178a5c,#5fd39b);--bad:light-dark(#d6402a,#ff7a66);
@@ -41,6 +38,11 @@ h2 small{font-size:13px;font-weight:400;color:var(--ash)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
 .empty{color:var(--mute);font-size:14px;margin:0}
 .good{color:var(--good)}.bad{color:var(--bad)}
+.track{height:10px;border-radius:99px;background:var(--bar);overflow:hidden;margin:12px 0 6px}
+.track i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--ember),var(--glow));transition:width .6s}
+.pill{min-height:44px;padding:10px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:14px}
+.pill.go{background:var(--ember);border-color:var(--ember);color:#fff;font-weight:600}
+.pill.danger{color:var(--bad)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -61,17 +63,17 @@ header h1 span{color:var(--ember)}
 <div class="wrap">
 <header>
   <h1>Rauch<span>konto</span></h1>
-  <button class="icon" id="openHist" aria-label="Verlauf">
+  <button class="icon" id="openHist" data-ta="history">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
   </button>
-  <button class="icon" id="openSet" aria-label="Einstellungen">
+  <button class="icon" id="openSet" data-ta="settings">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
   </button>
 </header>
 <section class="hero">
-  <small>Total verraucht</small>
+  <small data-t="total">Total verraucht</small>
   <div class="total num"><i>CHF</i><span id="total">0.00</span></div>
-  <div class="sub num">Heute <b id="todayN">0</b> Stück · <b id="todayC">CHF 0.00</b></div>
+  <div class="sub num"><span data-t="today">Heute</span> <b id="todayN">0</b> <span data-t="pcs">Stück</span> · <b id="todayC">CHF 0.00</b></div>
 </section>
 </div>
 
@@ -81,10 +83,11 @@ header h1 span{color:var(--ember)}
 .btn:active{transform:scale(.95)}
 .btn.hit{animation:pulse .6s}
 @keyframes pulse{0%{box-shadow:0 0 0 10px var(--bring),0 0 90px 10px rgba(255,120,40,.8),inset 0 -10px 30px rgba(0,0,0,.25)}}
-.cig{width:62%;height:auto;transform:rotate(-30deg)}
+.ico{width:60%;height:auto;margin-top:-14%}
+.ico.rot{transform:rotate(-30deg)}
 .tip{animation:glow 2.4s ease-in-out infinite}
 @keyframes glow{50%{opacity:.6}}
-.btn b{position:absolute;bottom:20%;font-size:13px;font-weight:600;color:var(--mute)}
+.btn b{position:absolute;bottom:17%;font-size:13px;font-weight:600;color:var(--mute);padding:0 18px;text-align:center;line-height:1.25}
 .smoke{position:absolute;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle,rgba(160,150,145,.45),transparent 70%);pointer-events:none;animation:rise 2.2s ease-out forwards}
 @keyframes rise{to{transform:translate(var(--dx),-170px) scale(4);opacity:0}}
 .plus{position:absolute;font-weight:800;font-size:26px;color:var(--glow);pointer-events:none;animation:up 1.1s ease-out forwards;text-shadow:0 0 18px rgba(255,140,40,.5)}
@@ -99,33 +102,23 @@ header h1 span{color:var(--ember)}
 .fact.show{display:block}
 @keyframes fin{from{opacity:0;transform:translateY(8px)}}
 .fact small{display:block;font-size:12px;font-weight:600;color:var(--ember)}
-.fact p{margin:4px 0 4px;font-size:15px;line-height:1.45}
+.fact p{margin:4px 0;font-size:15px;line-height:1.45}
 .fact span{font-size:12px;color:var(--ash)}
 .fact button{position:absolute;top:6px;right:6px;width:40px;height:40px;border-radius:12px;font-size:20px;color:var(--mute)}
 </style>
 <div class="wrap">
 <div class="stage" id="stage">
-  <button class="btn" id="light" aria-label="Zigarette anzünden">
-    <svg class="cig" viewBox="0 0 200 40" aria-hidden="true">
-      <rect x="10" y="10" width="140" height="20" rx="3" fill="#efe7df" stroke="#d8cdc4"/>
-      <rect x="10" y="10" width="44" height="20" rx="3" fill="#d98a3d"/>
-      <g fill="#b86b26" opacity=".5"><circle cx="20" cy="16" r="1.4"/><circle cx="32" cy="23" r="1.4"/><circle cx="44" cy="15" r="1.4"/></g>
-      <rect x="150" y="10" width="16" height="20" fill="#7a6e68"/>
-      <rect class="tip" x="164" y="10" width="10" height="20" rx="4" fill="#ff5a1f"/>
-      <circle class="tip" cx="170" cy="20" r="14" fill="#ff5a1f" opacity=".25"/>
-    </svg>
-    <b>Tippen beim Anzünden</b>
-  </button>
+  <button class="btn" id="light" data-ta="lightBtn"><span id="btnIco"></span><b data-t="tapHint">Tippen beim Anzünden</b></button>
 </div>
 <div class="chips" id="prods"></div>
 <div class="fact" id="fact" role="status">
-  <small>Wusstest du?</small>
+  <small data-t="didYouKnow">Wusstest du?</small>
   <p id="factText"></p>
   <span id="factSrc"></span>
-  <button id="factX" aria-label="Fakt schliessen">×</button>
+  <button id="factX" data-ta="close">×</button>
 </div>
 <div class="why" id="why">
-  <p>Was war der Auslöser?</p>
+  <p data-t="whyQ">Was war der Auslöser?</p>
   <div class="chips" id="whyChips"></div>
 </div>
 </div>
@@ -137,22 +130,10 @@ header h1 span{color:var(--ember)}
 .since b{color:var(--ink);font-weight:600}
 .undo{padding:8px 14px;min-height:44px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-size:13px;color:var(--mute);flex:none}
 .undo:disabled{opacity:.35}
-.track{height:10px;border-radius:99px;background:var(--bar);overflow:hidden;margin:12px 0 6px}
-.track i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--ember),var(--glow));transition:width .6s}
 .pgoal{font-size:13px;color:var(--mute)}
 .pcard.done{border-color:var(--good)}
 .pcard.done .track i{background:var(--good)}
 .pcard.done .pgoal{color:var(--good);font-weight:600}
-</style>
-<div class="wrap">
-<div class="card pcard" id="pcard">
-  <div class="top"><span class="since" id="since">Noch keine Zigarette erfasst</span><button class="undo" id="undo" disabled>Rückgängig</button></div>
-  <div class="track"><i id="pbar"></i></div>
-  <div class="pgoal num" id="pgoal"></div>
-</div>
-</div>
-
-<style>
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
 .tile small{display:block;color:var(--mute);font-size:13px}
@@ -161,8 +142,56 @@ header h1 span{color:var(--ember)}
 .tile.hot strong{color:var(--bad)}
 </style>
 <div class="wrap">
-<h2>Übersicht</h2>
+<div class="card pcard" id="pcard">
+  <div class="top"><span class="since" id="since"></span><button class="undo" id="undo" disabled data-t="undo">Rückgängig</button></div>
+  <div class="track"><i id="pbar"></i></div>
+  <div class="pgoal num" id="pgoal"></div>
+</div>
+<h2 data-t="overview">Übersicht</h2>
 <div class="grid num" id="tiles"></div>
+</div>
+
+<style>
+.plan .head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.plan .head small{display:block;color:var(--mute);font-size:13px}
+.plan .head strong{font-size:34px;font-weight:800;line-height:1.1;letter-spacing:-.02em}
+.plan .head strong em{font-style:normal;font-size:15px;color:var(--mute);font-weight:600;margin-left:4px}
+.steps{display:flex;gap:4px;align-items:flex-end;height:46px;margin:14px 0 4px}
+.steps i{flex:1;border-radius:4px 4px 2px 2px;background:var(--bar)}
+.steps i.past{background:color-mix(in srgb,var(--ember) 45%,var(--bar))}
+.steps i.now{background:linear-gradient(var(--glow),var(--ember))}
+.steps i.goal{background:var(--good)}
+.plan .ends{display:flex;justify-content:space-between;font-size:12px;color:var(--ash)}
+.plan p{margin:8px 0 0;font-size:14px;color:var(--mute)}
+.plan .pill{margin-top:12px;width:100%}
+.plan.over .head strong{color:var(--bad)}
+</style>
+<div class="wrap">
+<h2 data-t="planTitle">Reduktionsplan</h2>
+<div class="card plan num" id="plan"></div>
+</div>
+
+<style>
+.rank{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:center}
+.rank svg{width:96px;height:96px;filter:drop-shadow(0 6px 16px color-mix(in srgb,var(--rc) 45%,transparent))}
+.rank small{color:var(--mute);font-size:13px}
+.rank strong{display:block;font-size:30px;font-weight:800;line-height:1.1;letter-spacing:-.02em;color:var(--rc)}
+.rank .track i{background:var(--rc)}
+.rank p{margin:2px 0 0;font-size:13px;color:var(--mute)}
+.ladder{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:14px}
+.ladder span{height:6px;border-radius:99px;background:var(--bar)}
+.ladder span.on{background:var(--c)}
+.rankfoot{margin-top:12px;font-size:13px;color:var(--mute)}
+.rankbtn{margin-top:12px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px}
+</style>
+<div class="wrap">
+<h2><span data-t="rankTitle">Rang</span><small id="rankWeek"></small></h2>
+<div class="card">
+  <div class="rank" id="rank"></div>
+  <div class="ladder" id="ladder"></div>
+  <p class="rankfoot" data-t="rankHow"></p>
+  <button class="pill rankbtn" id="compare"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg><span data-t="compare">Mit Freunden vergleichen</span></button>
+</div>
 </div>
 
 <style>
@@ -175,13 +204,13 @@ header h1 span{color:var(--ember)}
 .goal .track i{background:var(--good)}
 </style>
 <div class="wrap">
-<h2>Sparmodus</h2>
+<h2 data-t="saveTitle">Sparmodus</h2>
 <div class="save num">
-  <small>Gespart gegenüber deinem Normalwert</small>
+  <small data-t="savedVs"></small>
   <strong id="saved">–</strong>
   <p id="savedT"></p>
   <div class="goal">
-    <div class="t"><span id="goalName">Sparziel</span><span id="goalPct">0 %</span></div>
+    <div class="t"><span id="goalName"></span><span id="goalPct">0 %</span></div>
     <div class="track"><i id="goalBar"></i></div>
     <p id="goalT"></p>
   </div>
@@ -196,49 +225,38 @@ header h1 span{color:var(--ember)}
 .bar{position:relative;background:var(--bar);border-radius:5px 5px 2px 2px;min-height:3px;transition:height .4s}
 .bar.now{background:linear-gradient(var(--glow),var(--ember))}
 .bar em{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-style:normal;font-size:11px;color:var(--mute)}
+.lim{position:absolute;left:0;right:0;border-top:2px dashed var(--good);pointer-events:none}
+.bwrap{position:relative}
 .days{display:grid;gap:4px;margin-top:6px;text-align:center;font-size:11px;color:var(--ash);white-space:nowrap}
 .days .now{color:var(--glow);font-weight:600}
 .cap{font-size:13px;color:var(--mute);margin:10px 0 0}
-</style>
-<div class="wrap">
-<h2>Verlauf</h2>
-<div class="card">
-  <div class="tabs" id="tabs"><button data-r="14" class="on">14 Tage</button><button data-r="30">30 Tage</button><button data-r="12m">12 Monate</button></div>
-  <div class="bars num" id="bars"></div>
-  <div class="days" id="days"></div>
-  <p class="cap num" id="chartT"></p>
-</div>
-</div>
-
-<style>
-.heat{display:grid;grid-template-columns:26px repeat(12,minmax(0,1fr));gap:3px;align-items:center}
+.heat{display:grid;grid-template-columns:30px repeat(12,minmax(0,1fr));gap:3px;align-items:center}
 .heat b{font-size:11px;font-weight:600;color:var(--ash)}
 .heat i{aspect-ratio:1;border-radius:4px;background:color-mix(in srgb,var(--ember) var(--a),var(--cell))}
-.hl{display:grid;grid-template-columns:26px repeat(12,minmax(0,1fr));gap:3px;font-size:10px;color:var(--ash);margin-top:4px}
+.hl{display:grid;grid-template-columns:30px repeat(12,minmax(0,1fr));gap:3px;font-size:10px;color:var(--ash);margin-top:4px}
 .hl span{white-space:nowrap}
-</style>
-<div class="wrap">
-<h2>Wann du rauchst</h2>
-<div class="card">
-  <div class="heat" id="heat"></div>
-  <div class="hl" id="hl"></div>
-  <p class="cap" id="heatT"></p>
-</div>
-</div>
-
-<style>
-.tr{display:grid;grid-template-columns:88px minmax(0,1fr) 32px;gap:10px;align-items:center;padding:5px 0;font-size:14px}
+.tr{display:grid;grid-template-columns:96px minmax(0,1fr) 32px;gap:10px;align-items:center;padding:5px 0;font-size:14px}
 .tr div{height:12px;background:var(--bar);border-radius:99px;overflow:hidden}
 .tr i{display:block;height:100%;background:linear-gradient(90deg,var(--ember),var(--glow));border-radius:99px}
 .tr b{text-align:end}
 </style>
 <div class="wrap">
-<h2>Auslöser <small id="trigT"></small></h2>
-<div class="card num" id="trig"></div>
+<h2 data-t="chartTitle">Verlauf</h2>
+<div class="card">
+  <div class="tabs" id="tabs"><button data-r="14" class="on" data-t="d14"></button><button data-r="30" data-t="d30"></button><button data-r="12m" data-t="m12"></button></div>
+  <div class="bwrap"><div class="bars num" id="bars"></div><div class="lim" id="limLine" hidden></div></div>
+  <div class="days" id="days"></div>
+  <p class="cap num" id="chartT"></p>
 </div>
-
-<div class="wrap">
-<h2>Rekorde</h2>
+<h2 data-t="heatTitle">Wann du rauchst</h2>
+<div class="card">
+  <div class="heat" id="heat"></div>
+  <div class="hl" id="hl"></div>
+  <p class="cap" id="heatT"></p>
+</div>
+<h2><span data-t="trigTitle">Auslöser</span><small id="trigT"></small></h2>
+<div class="card num" id="trig"></div>
+<h2 data-t="recTitle">Rekorde</h2>
 <div class="grid num" id="recs"></div>
 </div>
 
@@ -249,14 +267,7 @@ header h1 span{color:var(--ember)}
 .bd svg{width:30px;height:30px;color:var(--glow)}
 .bd strong{display:block;font-size:12px;line-height:1.25;margin-top:4px}
 .bd span{display:block;font-size:11px;color:var(--mute);line-height:1.3;margin-top:2px}
-</style>
-<div class="wrap">
-<h2>Erfolge <small id="bdT"></small></h2>
-<div class="badges" id="badges"></div>
-<button class="pill more" id="bdMore"></button>
-</div>
-
-<style>
+.more{width:100%;margin-top:12px}
 .proj{background:linear-gradient(135deg,var(--p1),var(--p2));border:1px solid var(--pl);border-radius:18px;padding:16px}
 .proj small{color:var(--pt);font-size:13px}
 .proj strong{display:block;font-size:30px;font-weight:800;letter-spacing:-.02em;color:var(--glow)}
@@ -267,49 +278,29 @@ header h1 span{color:var(--ember)}
 .item svg{width:34px;height:34px;color:var(--glow)}
 .item strong{display:block;font-size:26px;font-weight:800;margin-top:6px}
 .item span{font-size:13px;color:var(--mute)}
-.foot{color:var(--ash);font-size:12px;text-align:center;margin:26px 0 0}
 .help{margin-top:30px;border-inline-start:4px solid var(--good)}
 .help strong{font-size:16px}
 .help p{margin:4px 0 0;font-size:14px;color:var(--mute)}
 .help a{color:var(--good);font-weight:600}
-.intro{position:fixed;inset:0;z-index:20;background:var(--bg);display:none;overflow:auto;padding:calc(env(safe-area-inset-top) + 40px) 24px calc(env(safe-area-inset-bottom) + 24px)}
-.intro.open{display:block}
-.intro div{max-width:460px;margin:0 auto}
-.intro h2{font-size:34px;line-height:1.1;color:var(--ink);margin:0 0 10px;display:block}
-.intro h2 span{color:var(--ember)}
-.intro p{color:var(--mute);margin:0 0 22px}
-.intro ul{list-style:none;padding:0;margin:0 0 28px;display:grid;gap:14px}
-.intro li{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
-.intro li b{display:block}
-.intro li span{font-size:14px;color:var(--mute)}
-.intro .pill{width:100%;font-size:16px}
+.foot{color:var(--ash);font-size:12px;text-align:center;margin:26px 0 0}
 </style>
-<div class="intro" id="intro" role="dialog" aria-label="Willkommen">
- <div>
-  <h2>Weniger rauchen.<br><span>Mehr behalten.</span></h2>
-  <p>Rauchkonto macht sichtbar, wann und warum du rauchst und was es kostet. So fällt es leichter, Schritt für Schritt weniger zu rauchen.</p>
-  <ul>
-   <li><b>Ehrlich erfassen</b><span>Ein Tippen pro Zigarette, auf Wunsch mit Auslöser.</span></li>
-   <li><b>Pausen verlängern</b><span>Setz dir Pausenziele und Tageslimits. Erfolge gibt es nur fürs Weniger.</span></li>
-   <li><b>Sparen sehen</b><span>Jeder Tag unter deinem Normalwert landet in deinem Sparziel.</span></li>
-  </ul>
-  <button class="pill go" id="introGo">Los geht's</button>
- </div>
-</div>
 <div class="wrap">
-<h2>Hochrechnung</h2>
+<h2><span data-t="bdTitle">Erfolge</span><small id="bdT"></small></h2>
+<div class="badges" id="badges"></div>
+<button class="pill more" id="bdMore"></button>
+<h2 data-t="projTitle">Hochrechnung</h2>
 <div class="proj num">
-  <small>Bei deinem Tempo (Ø 7 Tage)</small>
-  <strong id="projY">CHF 0.00 / Jahr</strong>
+  <small data-t="projSub"></small>
+  <strong id="projY"></strong>
   <p id="projT"></p>
 </div>
-<h2>Dafür hättest du bekommen</h2>
+<h2 data-t="swapTitle">Dafür hättest du bekommen</h2>
 <div class="swap num" id="swap"></div>
 <div class="card help">
-  <strong>Bereit für weniger?</strong>
-  <p>Mit Begleitung klappt der Rauchstopp deutlich öfter. Die Rauchstopplinie berät kostenlos und vertraulich: <b>0848 000 181</b> (8 Rp./Min.) oder <a href="https://www.stopsmoking.ch" target="_blank" rel="noopener">stopsmoking.ch</a>.</p>
+  <strong data-t="helpTitle">Bereit für weniger?</strong>
+  <p><span data-t="helpText"></span> <b data-t="helpTel">0848 000 181</b> <span data-t="or">oder</span> <a href="https://www.stopsmoking.ch" target="_blank" rel="noopener">stopsmoking.ch</a>.</p>
 </div>
-<p class="foot">Rauchkonto hilft dir, dein Rauchen sichtbar zu machen und zu reduzieren. Deine Daten bleiben nur auf diesem Gerät. Backup unter Einstellungen.</p>
+<p class="foot" data-t="foot"></p>
 </div>
 
 <style>
@@ -317,82 +308,130 @@ header h1 span{color:var(--ember)}
 .sheet.open{display:flex}
 .panel{width:100%;max-width:560px;background:var(--sheet);border-top:1px solid var(--line);border-radius:24px 24px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom) + 20px);max-height:90vh;overflow:auto;-webkit-user-select:text;user-select:text}
 .panel h3{margin:0 0 6px;font-size:20px;font-weight:800;display:flex;justify-content:space-between;align-items:center}
-.panel h4{margin:18px 0 6px;font-size:14px;color:var(--mute);font-weight:600;display:flex;justify-content:space-between}
+.panel h4{margin:20px 0 6px;font-size:14px;color:var(--mute);font-weight:600;display:flex;justify-content:space-between}
 .panel h4 span{font-weight:400}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
 .row label{font-size:15px}
 input[type=number],input[type=text],input[type=datetime-local],select{font-size:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 10px;min-height:44px}
-.row input[type=number]{width:110px;text-align:right}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--ember)}
+.row input[type=number]{width:96px;text-align:right}
 .row input[type=text]{width:160px}
 .prow{display:grid;grid-template-columns:minmax(0,1fr) 96px 44px;gap:8px;margin-bottom:8px}
 .prow input[type=number]{text-align:right}
 .x{border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:20px;color:var(--bad)}
 .x:disabled{opacity:.3}
-.pill{min-height:44px;padding:10px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:14px}
-.pill.danger{color:var(--bad)}
-.pill.go{background:var(--ember);border-color:var(--ember);color:#fff;font-weight:600}
 .btns{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0}
+.icons{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.icons button{border-radius:14px;border:1px solid var(--line);background:var(--card);padding:8px 4px;font-size:11px;color:var(--mute);display:grid;justify-items:center;gap:4px}
+.icons button.on{border-color:var(--ember);color:var(--ink);background:color-mix(in srgb,var(--ember) 12%,var(--card))}
+.icons svg{width:38px;height:38px}
 textarea{width:100%;height:80px;font:13px/1.4 ui-monospace,monospace;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px}
 .note{font-size:13px;color:var(--mute);margin:6px 0 0}
 .he{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
 .he .meta{display:flex;gap:8px;align-items:center;grid-column:1/-1}
 .he .meta span{flex:1;font-size:13px;color:var(--mute);text-align:end}
-.he select{flex:1;max-width:160px}
+.he select{flex:1;max-width:170px}
 .he button{min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:13px;color:var(--bad)}
 .he button.sure{background:var(--bad);color:#fff;border-color:var(--bad)}
-.more{width:100%;margin-top:12px}
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translate(-50%,140px);background:var(--card);border:1px solid var(--line);box-shadow:0 8px 30px rgba(0,0,0,.25);padding:12px 18px;border-radius:14px;font-size:14px;transition:transform .3s;z-index:10;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translate(-50%,140px);background:var(--card);border:1px solid var(--line);box-shadow:0 8px 30px rgba(0,0,0,.25);padding:12px 18px;border-radius:14px;font-size:14px;transition:transform .3s;z-index:30;max-width:92vw;text-align:center}
 .toast.show{transform:translate(-50%,0)}
+.intro{position:fixed;inset:0;z-index:20;background:var(--bg);display:none;overflow:auto;padding:calc(env(safe-area-inset-top) + 32px) 24px calc(env(safe-area-inset-bottom) + 24px)}
+.intro.open{display:block}
+.intro>div{max-width:460px;margin:0 auto}
+.intro h2{font-size:34px;line-height:1.1;color:var(--ink);margin:0 0 10px;display:block}
+.intro h2 span{color:var(--ember);display:block}
+.intro p{color:var(--mute);margin:0 0 22px}
+.intro ul{list-style:none;padding:0;margin:0 0 24px;display:grid;gap:14px}
+.intro li{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.intro li b{display:block}
+.intro li span{font-size:14px;color:var(--mute)}
+.intro .pill{width:100%;font-size:16px}
+.langs{display:flex;gap:8px;margin-bottom:20px}
+.langs button{flex:1;min-height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:600}
+.langs button.on{border-color:var(--ember);background:color-mix(in srgb,var(--ember) 14%,var(--card))}
 </style>
 <div class="sheet" id="sheet">
-  <div class="panel" role="dialog" aria-label="Einstellungen">
-    <h3>Einstellungen <button class="pill go" data-close>Fertig</button></h3>
-    <h4>Marken &amp; Preise pro Stück</h4>
+  <div class="panel" role="dialog" data-ta="settings">
+    <h3><span data-t="settings">Einstellungen</span> <button class="pill go" data-close data-t="done">Fertig</button></h3>
+    <div class="row"><label for="lang" data-t="language">Sprache</label><select id="lang"><option value="de">Deutsch</option><option value="en">English</option><option value="fr">Français</option><option value="it">Italiano</option></select></div>
+    <h4 data-t="iconTitle">Symbol auf dem Knopf</h4>
+    <div class="icons" id="iconPick"></div>
+    <h4 data-t="planSec">Reduktionsplan</h4>
+    <div class="row"><label for="planOn" data-t="planOn">Plan aktiv</label><input id="planOn" type="checkbox"></div>
+    <div class="row"><label for="planFrom" data-t="planFrom"></label><input id="planFrom" type="number" min="1" step="1" inputmode="numeric"></div>
+    <div class="row"><label for="planStep" data-t="planStepL"></label><input id="planStep" type="number" min="1" step="1" inputmode="numeric"></div>
+    <div class="row"><label for="planEvery" data-t="planEvery"></label><input id="planEvery" type="number" min="1" step="1" inputmode="numeric"></div>
+    <div class="row"><label for="planTarget" data-t="planTargetL"></label><input id="planTarget" type="number" min="0" step="1" inputmode="numeric"></div>
+    <div class="btns"><span class="note" style="width:100%;margin:0" data-t="planPresets"></span><button class="pill" data-preset="gentle" data-t="pGentle"></button><button class="pill" data-preset="normal" data-t="pNormal"></button><button class="pill" data-preset="fast" data-t="pFast"></button><button class="pill" id="planRestart" data-t="planRestart"></button></div>
+    <p class="note" data-t="planNote"></p>
+    <h4 data-t="brands">Marken &amp; Preise pro Stück</h4>
     <div id="plist"></div>
-    <button class="pill" id="addP">+ Marke hinzufügen</button>
-    <p class="note">Preisänderungen gelten nur für neue Einträge.</p>
-    <h4>Ziele</h4>
-    <div class="row"><label for="goal">Tageslimit (Stück, 0 = aus)</label><input id="goal" type="number" step="1" min="0" inputmode="numeric"></div>
-    <div class="row"><label for="pauseH">Pausenziel (Stunden)</label><input id="pauseH" type="number" step="0.5" min="0.5" inputmode="decimal"></div>
-    <div class="row"><label for="base">Normalwert pro Tag (0 = automatisch)</label><input id="base" type="number" step="1" min="0" inputmode="numeric"></div>
-    <div class="row"><label for="gName">Sparziel</label><input id="gName" type="text" maxlength="30"></div>
-    <div class="row"><label for="gAmt">Betrag Sparziel (CHF)</label><input id="gAmt" type="number" step="1" min="1" inputmode="decimal"></div>
-    <p class="note">Automatisch heisst: dein Schnitt der ersten 7 Tage. Gespart wird an jedem ganzen Tag, an dem du darunter bleibst.</p>
-    <h4>Fakten</h4>
-    <div class="row"><label for="factMode">Fakten beim Anzünden</label><select id="factMode"><option value="normal">Ab und zu</option><option value="rare">Selten</option><option value="off">Aus</option></select></div>
-    <p class="note">«Ab und zu» heisst: etwa bei jeder dritten Zigarette, höchstens alle 30 Minuten. «Selten»: etwa jede siebte, höchstens alle 2 Stunden. Kein Fakt wiederholt sich, bevor du alle 50 gesehen hast.</p>
-    <div class="row" id="notifyRow" hidden><label for="notify">Mitteilung, wenn Pausenziel erreicht</label><input id="notify" type="checkbox" style="width:24px;height:24px"></div>
-    <h4>Export</h4>
-    <div class="btns"><button class="pill" id="csvDl">CSV herunterladen</button><button class="pill" id="csvCp">CSV kopieren</button></div>
-    <h4>Backup</h4>
-    <div class="btns"><button class="pill" id="exp">Backup kopieren</button><button class="pill" id="imp">Backup laden</button></div>
-    <textarea id="io" placeholder="Hier ein Backup einfügen und dann «Backup laden» tippen"></textarea>
-    <div class="btns"><button class="pill danger" id="reset">Alles löschen</button></div>
+    <button class="pill" id="addP" data-t="addBrand"></button>
+    <p class="note" data-t="priceNote"></p>
+    <h4 data-t="goals">Ziele</h4>
+    <div class="row"><label for="goal" data-t="dayLimit"></label><input id="goal" type="number" step="1" min="0" inputmode="numeric"></div>
+    <div class="row"><label for="pauseH" data-t="pauseH"></label><input id="pauseH" type="number" step="0.5" min="0.5" inputmode="decimal"></div>
+    <div class="row"><label for="base" data-t="base"></label><input id="base" type="number" step="1" min="0" inputmode="numeric"></div>
+    <div class="row"><label for="gName" data-t="gName"></label><input id="gName" type="text" maxlength="30"></div>
+    <div class="row"><label for="gAmt" data-t="gAmt"></label><input id="gAmt" type="number" step="1" min="1" inputmode="decimal"></div>
+    <p class="note" data-t="baseNote"></p>
+    <h4 data-t="factsSec">Fakten</h4>
+    <div class="row"><label for="factMode" data-t="factMode"></label><select id="factMode"><option value="normal" data-t="fNormal"></option><option value="rare" data-t="fRare"></option><option value="off" data-t="fOff"></option></select></div>
+    <p class="note" data-t="factNote"></p>
+    <div class="row" id="notifyRow" hidden><label for="notify" data-t="notify"></label><input id="notify" type="checkbox"></div>
+    <div id="gcBox" hidden>
+      <h4 data-t="gcSec">Game Center</h4>
+      <div class="row"><label for="gcOn" data-t="gcToggle"></label><input id="gcOn" type="checkbox"></div>
+      <p class="note" data-t="gcNote"></p>
+    </div>
+    <h4 data-t="exportSec">Export</h4>
+    <div class="btns"><button class="pill" id="csvDl" data-t="csvDl"></button><button class="pill" id="csvCp" data-t="csvCp"></button></div>
+    <h4 data-t="backupSec">Backup</h4>
+    <div class="btns"><button class="pill" id="exp" data-t="expB"></button><button class="pill" id="imp" data-t="impB"></button></div>
+    <textarea id="io" data-tp="ioPh"></textarea>
+    <div class="btns"><button class="pill danger" id="reset" data-t="reset"></button></div>
   </div>
 </div>
 <div class="sheet" id="hist">
-  <div class="panel" role="dialog" aria-label="Verlauf bearbeiten">
-    <h3>Alle Einträge <button class="pill go" data-close>Fertig</button></h3>
-    <p class="note">Uhrzeit oder Auslöser antippen zum Ändern.</p>
+  <div class="panel" role="dialog" data-ta="allEntries">
+    <h3><span data-t="allEntries">Alle Einträge</span> <button class="pill go" data-close data-t="done">Fertig</button></h3>
+    <p class="note" data-t="histNote"></p>
     <div id="hlist"></div>
   </div>
 </div>
+<div class="intro" id="intro" role="dialog">
+ <div>
+  <div class="langs" id="introLangs"><button data-l="de">DE</button><button data-l="en">EN</button><button data-l="fr">FR</button><button data-l="it">IT</button></div>
+  <h2><span style="color:var(--ink)" data-t="introH1">Weniger rauchen.</span><span data-t="introH2">Mehr behalten.</span></h2>
+  <p data-t="introP"></p>
+  <ul>
+   <li><b data-t="i1t"></b><span data-t="i1d"></span></li>
+   <li><b data-t="i2t"></b><span data-t="i2d"></span></li>
+   <li><b data-t="i3t"></b><span data-t="i3d"></span></li>
+  </ul>
+  <button class="pill go" id="introGo" data-t="go">Los geht's</button>
+ </div>
+</div>
 <div class="toast" id="toast"></div>
 
+<script src="i18n-ui.js"></script>
+<script src="i18n-content.js"></script>
 <script>
 {
 const KEY='rauchkonto.v1',DAY=864e5,HR=36e5;
 const $=id=>document.getElementById(id);
-const fmt=new Intl.NumberFormat('de-CH',{minimumFractionDigits:2,maximumFractionDigits:2});
-const chf=v=>'CHF '+fmt.format(v);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TRIG=['Kaffee','Stress','Pause','Ausgang','Essen','Langeweile'];
-const WD=['Mo','Di','Mi','Do','Fr','Sa','So'];
-const WDL=['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'];
-const MON=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
+const LANGS=['de','en','fr','it'];
+const RANK_MIN=[0,200,600,1500,3000,6000,10000];
+const RANK_COL=['#a0703f','#cd7f32','#b9c2cc','#e6b422','#8fd9d4','#7cc8ff','#5fd39b'];
+const PRESETS={gentle:[1,14],normal:[1,7],fast:[2,7]};
 
 let S={ev:[]};
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const dayStart=t=>{const x=new Date(t);x.setHours(0,0,0,0);return x.getTime()};
+const addDays=(t,n)=>{const x=new Date(t);x.setDate(x.getDate()+n);return x.getTime()};
+const daysBetween=(a,b)=>Math.round((dayStart(b)-dayStart(a))/DAY);
 function migrate(){
  if(!Array.isArray(S.ev))S.ev=[];
  S.ev=S.ev.filter(e=>Array.isArray(e)&&isFinite(e[0])).map(e=>[+e[0],+e[1]||0,e[2]||null,e[3]||null]).sort((a,b)=>a[0]-b[0]);
@@ -405,199 +444,121 @@ function migrate(){
  if(!['normal','rare','off'].includes(S.factMode))S.factMode='normal';
  if(!Array.isArray(S.fq))S.fq=[];
  if(!Array.isArray(S.fs))S.fs=[];
- S.fl=+S.fl||0;
- S.notify=!!S.notify;
+ S.fl=+S.fl||0;S.notify=!!S.notify;S.gc=!!S.gc;
+ if(!LANGS.includes(S.lang)){const n=(navigator.language||'de').slice(0,2).toLowerCase();S.lang=LANGS.includes(n)?n:'de'}
+ if(!['classic','broken','ember','coin','hourglass'].includes(S.icon))S.icon='classic';
+ const p=S.plan&&typeof S.plan==='object'?S.plan:{};
+ S.plan={on:!!p.on,start:+p.start||dayStart(Date.now()),from:Math.max(1,+p.from||10),step:Math.max(1,+p.step||1),every:Math.max(1,+p.every||7),target:Math.max(0,+p.target||0)};
+ S.rank=+S.rank||0;
 }
 migrate();
 
-// ---- Plattform-Weiche: im Browser bleibt alles wie bisher, in der iOS-App kommen native Funktionen dazu
+// ---- Sprache
+let L,C,fmt,loc;
+function t(k,v){let s=(L[k]!=null?L[k]:(I18N_UI.de[k]!=null?I18N_UI.de[k]:k));if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s}
+const chf=v=>'CHF '+fmt.format(v);
+const num=n=>Number(n).toLocaleString(loc);
+const hrs=h=>String(h).replace('.',loc.startsWith('en')?'.':',');
+function wd(i,long){const d=new Date(2024,0,1+i);let s=d.toLocaleDateString(loc,{weekday:long?'long':'short'}).replace('.','');return long?s:s.slice(0,3)}
+const mon=m=>new Date(2024,m,1).toLocaleDateString(loc,{month:'short'}).replace('.','');
+const dstr=tm=>new Date(tm).toLocaleDateString(loc,{day:'numeric',month:'numeric',year:'2-digit'});
+const dlong=tm=>new Date(tm).toLocaleDateString(loc,{weekday:'short',day:'numeric',month:'long'});
+const trigName=k=>(C.trig&&C.trig[k])||k;
+const pname=id=>{const p=S.products.find(x=>x.id===id);return p?(p.name==='Zigarette'?t('brandDefault'):p.name):t('brandDefault')};
+const fmtDur=ms=>{let m=Math.max(0,Math.floor(ms/6e4));const d=Math.floor(m/1440);m-=d*1440;const h=Math.floor(m/60);m%=60;return d?`${d}${t('dayAbbr')} ${h}h`:h?`${h}h ${m}m`:`${m}m`};
+function setLang(l){
+ S.lang=l;L=I18N_UI[l];C=I18N_CONTENT[l];loc=L.locale;
+ fmt=new Intl.NumberFormat(loc,{minimumFractionDigits:2,maximumFractionDigits:2});
+ document.documentElement.lang=loc;
+ for(const el of document.querySelectorAll('[data-t]'))el.textContent=t(el.dataset.t);
+ for(const el of document.querySelectorAll('[data-ta]'))el.setAttribute('aria-label',t(el.dataset.ta));
+ for(const el of document.querySelectorAll('[data-tp]'))el.placeholder=t(el.dataset.tp);
+ for(const b of $('introLangs').children)b.classList.toggle('on',b.dataset.l===l);
+ $('whyChips').innerHTML=TRIG.map(k=>`<button class="chip" data-t2="${k}">${esc(trigName(k))}</button>`).join('');
+}
+
+// ---- Plattform-Weiche: im Browser wie bisher, in der iOS-App mit nativen Funktionen
 const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 const P=NATIVE?window.Capacitor.Plugins:{};
 const save=()=>{
  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
- if(NATIVE){
-  P.Preferences&&P.Preferences.set({key:KEY,value:JSON.stringify(S)}).catch(()=>{});
-  pushWidget();scheduleNotify();
- }
+ if(NATIVE){P.Preferences&&P.Preferences.set({key:KEY,value:JSON.stringify(S)}).catch(()=>{});pushWidget();scheduleNotify()}
 };
-// Daten fürs Widget (App Group): letzte Zigarette, heutiger Stand, Preis, Pausenziel
 function pushWidget(){
  if(!P.WidgetBridge)return;
  const t0=dayStart(Date.now());let n=0,c=0;for(const e of S.ev)if(e[0]>=t0){n++;c+=e[1]}
  const last=S.ev.length?S.ev[S.ev.length-1][0]:null;
- const snap={last,todayDay:t0,todayN:n,todayC:Math.round(c*100)/100,price:prod().price,pauseH:S.pauseH};
- P.WidgetBridge.update({data:JSON.stringify(snap)}).catch(()=>{});
+ const lim=limitFor(t0);
+ P.WidgetBridge.update({data:JSON.stringify({last,todayDay:t0,todayN:n,todayC:Math.round(c*100)/100,price:prod().price,pauseH:S.pauseH,lang:S.lang,limit:lim==null?-1:lim})}).catch(()=>{});
 }
-// Einträge aus Widget oder Kurzbefehl übernehmen
 async function mergePending(){
  if(!P.WidgetBridge)return false;
- try{const r=await P.WidgetBridge.takePending();const items=(r&&r.items)||[];
-  if(!items.length)return false;
-  const p=prod();for(const t of items)if(isFinite(t))S.ev.push([+t,p.price,null,p.id]);
+ try{const r=await P.WidgetBridge.takePending();const items=(r&&r.items)||[];if(!items.length)return false;
+  const p=prod();for(const x of items)if(isFinite(x))S.ev.push([+x,p.price,null,p.id]);
   S.ev.sort((a,b)=>a[0]-b[0]);save();return true}catch(e){return false}
 }
-// Lokale Mitteilung, sobald das Pausenziel erreicht ist (kein Server, nichts verlässt das Gerät)
 let notifyTimer;
 function scheduleNotify(){
  if(!P.LocalNotifications)return;
  clearTimeout(notifyTimer);
- notifyTimer=setTimeout(async()=>{
-  try{
-   await P.LocalNotifications.cancel({notifications:[{id:1}]});
-   if(!S.notify||!S.ev.length)return;
-   const at=S.ev[S.ev.length-1][0]+S.pauseH*HR;if(at<=Date.now())return;
-   await P.LocalNotifications.schedule({notifications:[{id:1,title:'Pausenziel erreicht',body:`${String(S.pauseH).replace('.',',')} Std. ohne Zigarette. Stark, mach weiter so!`,schedule:{at:new Date(at),allowWhileIdle:true}}]});
-  }catch(e){}
- },300);
+ notifyTimer=setTimeout(async()=>{try{
+  await P.LocalNotifications.cancel({notifications:[{id:1}]});
+  if(!S.notify||!S.ev.length)return;
+  const at=S.ev[S.ev.length-1][0]+S.pauseH*HR;if(at<=Date.now())return;
+  await P.LocalNotifications.schedule({notifications:[{id:1,title:t('notifTitle'),body:t('notifBody',{h:hrs(S.pauseH)}),schedule:{at:new Date(at),allowWhileIdle:true}}]});
+ }catch(e){}},300);
 }
-function haptic(){try{if(P.Haptics)P.Haptics.impact({style:'MEDIUM'})}catch(e){}}
+const haptic=()=>{try{P.Haptics&&P.Haptics.impact({style:'MEDIUM'})}catch(e){}};
 
-const dayStart=t=>{const x=new Date(t);x.setHours(0,0,0,0);return x.getTime()};
-const addDays=(t,n)=>{const x=new Date(t);x.setDate(x.getDate()+n);return x.getTime()};
+// ---- Produkte, Limit, Plan
 const prod=()=>S.products.find(p=>p.id===S.active)||S.products[0];
-const pname=id=>(S.products.find(p=>p.id===id)||{name:'Zigarette'}).name;
-const fmtDur=ms=>{let m=Math.max(0,Math.floor(ms/6e4));const d=Math.floor(m/1440);m-=d*1440;const h=Math.floor(m/60);m%=60;return d?`${d}T ${h}h`:h?`${h}h ${m}m`:`${m}m`};
-const dstr=t=>{const d=new Date(t);return d.getDate()+'.'+(d.getMonth()+1)+'.'+String(d.getFullYear()).slice(2)};
-const pad=n=>String(n).padStart(2,'0');
-const loc=t=>{const d=new Date(t);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`};
+function planLimit(k){const p=S.plan;const steps=Math.floor(Math.max(0,daysBetween(p.start,k))/p.every);return Math.max(p.target,p.from-steps*p.step)}
+function limitFor(k){if(S.plan.on&&k>=dayStart(S.plan.start))return planLimit(k);return S.goal>0?S.goal:null}
 
-const ITEMS=[
- ['Kaffees','à CHF 4.50',4.5,'<path d="M5 8h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10h2a2 2 0 0 1 0 4h-2M8 3v2M11 3v2"/>'],
- ['Döner','à CHF 12.–',12,'<path d="M4 9c0-3 4-5 8-5s8 2 8 5H4zM4 13h16M5 17h14l-1 3H6z"/>'],
- ['Kinotickets','à CHF 19.–',19,'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M9 6v12M15 6v12"/>'],
- ['Pizzen','à CHF 22.–',22,'<path d="M12 3l9 16H3zM9 13h.01M13 11h.01M12 16h.01"/>'],
- ['Monate Netflix','à CHF 18.90',18.9,'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/>'],
- ['PS5-Games','à CHF 79.–',79,'<path d="M6 9h12a4 4 0 0 1 3 6l-1 2a2 2 0 0 1-3 0l-2-2H9l-2 2a2 2 0 0 1-3 0l-1-2a4 4 0 0 1 3-6zM8 12v2M7 13h2M16 12h.01M18 13h.01"/>'],
- ['GA-Monate 2. Kl.','à CHF 340.–',340,'<rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16M8 21l2-3M16 21l-2-3M8 14h.01M16 14h.01"/>'],
-];
-const IC={
- clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
- shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
- coin:'<circle cx="12" cy="12" r="9"/><path d="M14.5 9a2.5 2 0 0 0-5 0c0 3 5 1.5 5 4.5a2.5 2 0 0 1-5 0M12 6v1.5M12 16.5V18"/>',
- star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
- down:'<path d="M3 7l6 6 4-4 8 8M21 11v6h-6"/>',
- leaf:'<path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15M5 19l7-7"/>',
- book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7M8 11h7"/>',
- sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
- moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
- cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 15l2.5 2.5L16 13"/>',
- tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',
- half:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none" opacity=".35"/>',
+// ---- Symbole für den Knopf
+const ICONS={
+ classic:'<svg class="ico rot" viewBox="0 0 200 40" aria-hidden="true"><rect x="10" y="10" width="140" height="20" rx="3" fill="#efe7df" stroke="#d8cdc4"/><rect x="10" y="10" width="44" height="20" rx="3" fill="#d98a3d"/><g fill="#b86b26" opacity=".5"><circle cx="20" cy="16" r="1.4"/><circle cx="32" cy="23" r="1.4"/><circle cx="44" cy="15" r="1.4"/></g><rect x="150" y="10" width="16" height="20" fill="#7a6e68"/><rect class="tip" x="164" y="10" width="10" height="20" rx="4" fill="#ff5a1f"/><circle class="tip" cx="170" cy="20" r="14" fill="#ff5a1f" opacity=".25"/></svg>',
+ broken:'<svg class="ico" viewBox="0 0 200 110" aria-hidden="true"><g transform="rotate(-24 100 55)"><rect x="12" y="44" width="38" height="20" rx="3" fill="#d98a3d"/><rect x="50" y="44" width="40" height="20" fill="#efe7df" stroke="#d8cdc4"/><path d="M90 44l6 4-5 4 6 4-6 4 5 4h-6z" fill="#efe7df"/></g><g transform="rotate(18 140 60)"><path d="M108 50l6 4-5 4 6 4-6 4 5 4z" fill="#efe7df"/><rect x="113" y="50" width="56" height="20" fill="#efe7df" stroke="#d8cdc4"/><rect x="169" y="50" width="12" height="20" fill="#7a6e68"/></g><circle cx="100" cy="88" r="3" fill="#a39088"/><circle cx="110" cy="96" r="2" fill="#a39088"/><circle cx="92" cy="98" r="2.4" fill="#a39088"/></svg>',
+ ember:'<svg class="ico" viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="eg" cx="50%" cy="55%" r="50%"><stop offset="0" stop-color="#fff2c4"/><stop offset=".35" stop-color="#ffb347"/><stop offset=".7" stop-color="#ff5a1f"/><stop offset="1" stop-color="#ff5a1f" stop-opacity="0"/></radialGradient></defs><circle class="tip" cx="50" cy="60" r="34" fill="url(#eg)"/><circle cx="50" cy="60" r="13" fill="#fff6dc"/><path d="M50 30c-6-8 6-12 0-22M60 34c-4-6 4-9 0-16" fill="none" stroke="#a39088" stroke-width="3" stroke-linecap="round" opacity=".6"/></svg>',
+ coin:'<svg class="ico" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="54" r="36" fill="#e6b422"/><circle cx="50" cy="54" r="29" fill="none" stroke="#fff3c2" stroke-width="3" opacity=".7"/><text x="50" y="63" text-anchor="middle" font-family="Sora,system-ui,sans-serif" font-weight="800" font-size="24" fill="#7a5200">CHF</text><path d="M78 20l4 8 8 4-8 4-4 8-4-8-8-4 8-4z" fill="#fff3c2"/></svg>',
+ hourglass:'<svg class="ico" viewBox="0 0 100 100" aria-hidden="true"><rect x="24" y="12" width="52" height="8" rx="3" fill="#7a6e68"/><rect x="24" y="84" width="52" height="8" rx="3" fill="#7a6e68"/><path d="M30 20h40c0 18-14 22-14 32s14 14 14 32H30c0-18 14-22 14-32S30 38 30 20z" fill="#efe7df" stroke="#d8cdc4" stroke-width="2"/><path d="M36 26h28c-2 9-10 14-14 18-4-4-12-9-14-18z" fill="#ffb347"/><path d="M50 56c6 6 14 12 14 26H36c0-14 8-20 14-26z" fill="#ff5a1f"/><rect x="49" y="44" width="2" height="14" fill="#ff5a1f"/></svg>'
 };
-// Erfolge belohnen nur Pausen, weniger Rauchen, Sparen und Dranbleiben, nie die Menge
-const BD=[
- ['first','Ehrlich gestartet','Erster Eintrag',st=>st.n>=1,'star'],
- ['t7','1 Woche dabei','Tracking seit 7 Tagen',st=>st.track>=7,'cal'],
- ['t30','1 Monat dabei','Tracking seit 30 Tagen',st=>st.track>=30,'cal'],
- ['t100','100 Tage dabei','Tracking seit 100 Tagen',st=>st.track>=100,'cal'],
- ['tag10','Muster-Sucher','10 Auslöser markiert',st=>st.tagged>=10,'tag'],
- ['tag50','Selbstkenner','50 Auslöser markiert',st=>st.tagged>=50,'tag'],
- ['p2','2 Std. Pause','Am Stück',st=>st.maxGap>=2*HR,'clock'],
- ['p4','4 Std. Pause','Am Stück',st=>st.maxGap>=4*HR,'clock'],
- ['p6','6 Std. Pause','Am Stück',st=>st.maxGap>=6*HR,'clock'],
- ['p8','8 Std. Pause','Am Stück',st=>st.maxGap>=8*HR,'clock'],
- ['p12','12 Std. Pause','Halber Tag',st=>st.maxGap>=12*HR,'clock'],
- ['p24','24 Std. Pause','Ein ganzer Tag',st=>st.maxGap>=24*HR,'clock'],
- ['p48','48 Std. Pause','Zwei Tage',st=>st.maxGap>=48*HR,'clock'],
- ['p72','72 Std. Pause','Drei Tage',st=>st.maxGap>=72*HR,'clock'],
- ['p168','1 Woche Pause','Sieben Tage am Stück',st=>st.maxGap>=168*HR,'clock'],
- ['free1','Rauchfreier Tag','Kalendertag ohne',st=>st.free>=1,'leaf'],
- ['free3','3 rauchfreie Tage','Insgesamt',st=>st.free>=3,'leaf'],
- ['fr2','2 Tage in Folge','Rauchfrei',st=>st.freeRun>=2,'leaf'],
- ['fr7','7 Tage in Folge','Rauchfrei',st=>st.freeRun>=7,'leaf'],
- ['lim1','Im Limit','Erster Tag darunter',st=>st.limDays>=1,'shield'],
- ['lim3','3 Tage im Limit','In Folge',st=>st.limBest>=3,'shield'],
- ['lim7','7 Tage im Limit','In Folge',st=>st.limBest>=7,'shield'],
- ['lim14','14 Tage im Limit','In Folge',st=>st.limBest>=14,'shield'],
- ['lim30','30 Tage im Limit','In Folge',st=>st.limBest>=30,'shield'],
- ['less1','Weniger als sonst','Tag unter Normalwert',st=>st.below>=1,'down'],
- ['less7','7 gute Tage','Unter Normalwert',st=>st.below>=7,'down'],
- ['half','Halbiert','Tag mit max. halbem Normalwert',st=>st.half>=1,'half'],
- ['u5','Unter 5','Ganzer Tag mit weniger als 5',st=>st.under5>=1,'down'],
- ['late10','Später Start','Erste erst nach 10 Uhr',st=>st.late10>=1,'sun'],
- ['late12','Rauchfreier Morgen','Erste erst nach 12 Uhr',st=>st.late12>=1,'sun'],
- ['early','Früher Feierabend','Letzte vor 20 Uhr',st=>st.early>=1,'moon'],
- ['wk','Bessere Woche','Weniger als Vorwoche',st=>st.betterWeek,'down'],
- ['mon','Besserer Monat','Weniger als Vormonat',st=>st.betterMonth,'down'],
- ['s10','CHF 10 gespart','Sparmodus',st=>st.saved>=10,'coin'],
- ['s25','CHF 25 gespart','Sparmodus',st=>st.saved>=25,'coin'],
- ['s50','CHF 50 gespart','Sparmodus',st=>st.saved>=50,'coin'],
- ['s100','CHF 100 gespart','Sparmodus',st=>st.saved>=100,'coin'],
- ['s250','CHF 250 gespart','Sparmodus',st=>st.saved>=250,'coin'],
- ['s500','CHF 500 gespart','Sparmodus',st=>st.saved>=500,'coin'],
- ['goal','Sparziel erreicht','Geschafft',st=>S.gAmt>0&&st.saved>=S.gAmt,'star'],
- ['f10','Gut informiert','10 Fakten gelesen',st=>S.fs.length>=10,'book'],
- ['f25','Wissensdurst','25 Fakten gelesen',st=>S.fs.length>=25,'book'],
- ['f50','Alle Fakten','Alle 50 gelesen',st=>S.fs.length>=50,'book'],
-];
+function setIcon(){$('btnIco').innerHTML=ICONS[S.icon];$('iconPick').innerHTML=Object.keys(ICONS).map(k=>`<button data-ic="${k}" class="${k===S.icon?'on':''}" aria-pressed="${k===S.icon}">${ICONS[k].replace('class="ico rot"','style="transform:rotate(-30deg)"').replace('class="ico"','')}<span>${esc(t('ic_'+k))}</span></button>`).join('')}
 
-// 50 Fakten, Quellen: WHO, BAG, CDC (US-Gesundheitsbehörde), US Surgeon General
-const FACTS=[
- ['Tabak tötet bis zur Hälfte der Menschen, die ihn konsumieren und nicht aufhören.','WHO'],
- ['Weltweit sterben jedes Jahr über 7 Millionen Menschen an Tabak, darunter rund 1,6 Millionen Nichtrauchende durch Passivrauch.','WHO'],
- ['In der Schweiz sterben jedes Jahr rund 9500 Menschen an den Folgen des Rauchens. Das sind etwa 26 pro Tag.','BAG'],
- ['Wer ein Leben lang raucht, verliert im Schnitt mindestens 10 Lebensjahre.','WHO Europa'],
- ['Zigarettenrauch enthält über 7000 chemische Stoffe. Hunderte sind giftig, mehr als 70 können Krebs auslösen.','US Surgeon General'],
- ['Es gibt keine sichere Menge: Auch eine gelegentliche Zigarette und Passivrauch schaden.','US Surgeon General'],
- ['Rauchen schädigt fast jedes Organ im Körper.','CDC'],
- ['Rauchen ist für die grosse Mehrheit aller Lungenkrebsfälle verantwortlich.','CDC'],
- ['In der Schweiz geht rund ein Viertel aller Krebstodesfälle aufs Rauchen zurück.','Bericht an das Parlament'],
- ['Die Behandlung tabakbedingter Krankheiten kostet die Schweiz rund 3 Milliarden Franken pro Jahr.','BAG'],
- ['Zusätzlich kosten Arbeitsausfälle durch Rauchen die Schweiz rund 833 Millionen Franken pro Jahr.','BAG'],
- ['Von den tabakbedingten Todesfällen in der Schweiz gehen 34 % auf Herz-Kreislauf-Krankheiten und 29 % auf Lungenkrebs zurück.','BAG'],
- ['Rund 15 % aller Todesfälle in der Schweiz werden dem Rauchen zugeschrieben.','Gesundheitsförderung Schweiz'],
- ['Rauchen ist für jeden vierten Todesfall durch Herz-Kreislauf-Krankheiten verantwortlich.','CDC'],
- ['Rauchen verengt die Blutgefässe. Rauchende haben ein über 10-mal höheres Risiko für Durchblutungsstörungen in den Beinen.','CDC'],
- ['Auch Passivrauch verursacht Herzkrankheiten und Schlaganfälle.','CDC'],
- ['Rauchen erhöht das Risiko für Typ-2-Diabetes.','CDC'],
- ['Die Stoffe im Tabakrauch erschweren die Kontrolle des Blutzuckers. Rauchende mit Diabetes haben ein höheres Risiko für Herz- und Nierenleiden.','US Surgeon General'],
- ['Rauchen schwächt das Immunsystem und erhöht das Risiko für rheumatoide Arthritis.','CDC'],
- ['Rauchen kann Augenkrankheiten verursachen, etwa den grauen Star.','CDC'],
- ['Rauchen ist eine Hauptursache der chronischen Lungenkrankheit COPD.','CDC'],
- ['Rauchen verringert die Fruchtbarkeit.','WHO'],
- ['Rauchen erhöht das Risiko für Erektionsstörungen.','WHO'],
- ['Rauchen in der Schwangerschaft erhöht das Risiko für Frühgeburt, Totgeburt, tiefes Geburtsgewicht und plötzlichen Kindstod.','CDC'],
- ['Kinder, die Passivrauch abbekommen, haben häufiger Atemwegsinfekte, Mittelohrentzündungen und Asthmaanfälle.','CDC'],
- ['Rauchen erhöht das Risiko für Krebs in Mund, Rachen, Speiseröhre, Blase, Bauchspeicheldrüse und Gebärmutterhals.','WHO'],
- ['Nikotin macht stark abhängig. Heutige Zigaretten bringen es besonders schnell von der Lunge zu Herz und Gehirn.','US Surgeon General'],
- ['Kohlenmonoxid aus dem Rauch verdrängt Sauerstoff im Blut. 12 Stunden nach der letzten Zigarette ist der Wert wieder normal.','WHO'],
- ['Schon 20 Minuten nach der letzten Zigarette sinken Puls und Blutdruck.','WHO'],
- ['24 Stunden nach der letzten Zigarette ist das Nikotin aus dem Blut verschwunden.','WHO'],
- ['Nach 48 bis 72 Stunden ohne Zigarette erholen sich Geruchs- und Geschmackssinn spürbar.','WHO'],
- ['10 bis 14 Tage nach dem Aufhören ist die Durchblutung von Zahnfleisch und Zähnen ähnlich wie bei Nichtrauchenden.','WHO'],
- ['2 bis 12 Wochen nach dem Aufhören verbessern sich Durchblutung und Lungenfunktion.','WHO'],
- ['1 bis 9 Monate nach dem Aufhören nehmen Husten und Atemnot ab.','WHO'],
- ['1 bis 2 Jahre nach dem Aufhören sinkt das Herzinfarktrisiko stark.','CDC'],
- ['Ein Jahr nach dem Aufhören ist das zusätzliche Risiko für koronare Herzkrankheit nur noch halb so hoch.','WHO'],
- ['5 bis 15 Jahre nach dem Aufhören sinkt das Schlaganfallrisiko auf das Niveau von Nichtrauchenden.','American Cancer Society'],
- ['10 Jahre nach dem Aufhören ist das Lungenkrebsrisiko etwa halb so hoch wie bei Rauchenden.','WHO'],
- ['15 Jahre nach dem Aufhören entspricht das Risiko für koronare Herzkrankheit dem von Nichtrauchenden.','WHO'],
- ['Wer mit etwa 30 aufhört, gewinnt fast 10 Jahre Lebenserwartung zurück.','WHO'],
- ['Wer mit etwa 40 aufhört, gewinnt im Schnitt 9 Jahre Lebenserwartung zurück.','WHO'],
- ['Auch mit 50 lohnt es sich: Aufhören bringt im Schnitt rund 6 Jahre Lebenserwartung.','WHO'],
- ['Aufhören senkt das Risiko für Fehlgeburten, Frühgeburten und Babys mit tiefem Geburtsgewicht.','WHO'],
- ['Wer aufhört, schützt auch die Kinder im Haushalt vor Asthma und Ohrentzündungen durch Passivrauch.','WHO'],
- ['Beratung und Medikamente können die Chance, erfolgreich aufzuhören, mehr als verdoppeln.','WHO'],
- ['Die meisten Rauchenden, die die Risiken kennen, möchten aufhören. Du bist damit nicht allein.','WHO'],
- ['In der Europäischen WHO-Region sterben jährlich 1,1 Millionen Menschen an Tabak, 153 000 davon durch Passivrauch.','WHO Europa'],
- ['Auch erhitzte Tabakprodukte setzen giftige Stoffe frei, von denen viele Krebs auslösen können.','WHO'],
- ['Rauchen führt zu mehr Arztbesuchen, höheren Gesundheitskosten und mehr Fehltagen bei der Arbeit.','CDC'],
- ['Für den Tabakanbau werden jedes Jahr rund 600 Millionen Bäume gefällt.','WHO'],
+const ITEMS=[[4.5,'<path d="M5 8h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10h2a2 2 0 0 1 0 4h-2M8 3v2M11 3v2"/>'],[12,'<path d="M4 9c0-3 4-5 8-5s8 2 8 5H4zM4 13h16M5 17h14l-1 3H6z"/>'],[19,'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M9 6v12M15 6v12"/>'],[22,'<path d="M12 3l9 16H3zM9 13h.01M13 11h.01M12 16h.01"/>'],[18.9,'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/>'],[79,'<path d="M6 9h12a4 4 0 0 1 3 6l-1 2a2 2 0 0 1-3 0l-2-2H9l-2 2a2 2 0 0 1-3 0l-1-2a4 4 0 0 1 3-6zM8 12v2M7 13h2M16 12h.01M18 13h.01"/>'],[340,'<rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16M8 21l2-3M16 21l-2-3M8 14h.01M16 14h.01"/>']];
+const IC={clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',coin:'<circle cx="12" cy="12" r="9"/><path d="M14.5 9a2.5 2 0 0 0-5 0c0 3 5 1.5 5 4.5a2.5 2 0 0 1-5 0M12 6v1.5M12 16.5V18"/>',star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',down:'<path d="M3 7l6 6 4-4 8 8M21 11v6h-6"/>',leaf:'<path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15M5 19l7-7"/>',book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7M8 11h7"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 15l2.5 2.5L16 13"/>',tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',half:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none" opacity=".35"/>',stairs:'<path d="M3 20h5v-5h5v-5h5V5h3"/>'};
+// Erfolge belohnen nur Pausen, weniger Rauchen, Sparen, Pläne und Dranbleiben
+const BD=[
+ ['first',st=>st.n>=1,'star'],['t7',st=>st.track>=7,'cal'],['t30',st=>st.track>=30,'cal'],['t100',st=>st.track>=100,'cal'],
+ ['tag10',st=>st.tagged>=10,'tag'],['tag50',st=>st.tagged>=50,'tag'],
+ ['p2',st=>st.maxGap>=2*HR,'clock'],['p4',st=>st.maxGap>=4*HR,'clock'],['p6',st=>st.maxGap>=6*HR,'clock'],['p8',st=>st.maxGap>=8*HR,'clock'],['p12',st=>st.maxGap>=12*HR,'clock'],['p24',st=>st.maxGap>=24*HR,'clock'],['p48',st=>st.maxGap>=48*HR,'clock'],['p72',st=>st.maxGap>=72*HR,'clock'],['p168',st=>st.maxGap>=168*HR,'clock'],
+ ['free1',st=>st.free>=1,'leaf'],['free3',st=>st.free>=3,'leaf'],['fr2',st=>st.freeRun>=2,'leaf'],['fr7',st=>st.freeRun>=7,'leaf'],
+ ['lim1',st=>st.limDays>=1,'shield'],['lim3',st=>st.limBest>=3,'shield'],['lim7',st=>st.limBest>=7,'shield'],['lim14',st=>st.limBest>=14,'shield'],['lim30',st=>st.limBest>=30,'shield'],
+ ['less1',st=>st.below>=1,'down'],['less7',st=>st.below>=7,'down'],['half',st=>st.half>=1,'half'],['u5',st=>st.under5>=1,'down'],
+ ['late10',st=>st.late10>=1,'sun'],['late12',st=>st.late12>=1,'sun'],['early',st=>st.early>=1,'moon'],
+ ['wk',st=>st.betterWeek,'down'],['mon',st=>st.betterMonth,'down'],
+ ['plan1',st=>S.plan.on,'stairs'],['plan7',st=>st.planKept>=7,'stairs'],['planGoal',st=>st.planGoalDay,'stairs'],
+ ['s10',st=>st.saved>=10,'coin'],['s25',st=>st.saved>=25,'coin'],['s50',st=>st.saved>=50,'coin'],['s100',st=>st.saved>=100,'coin'],['s250',st=>st.saved>=250,'coin'],['s500',st=>st.saved>=500,'coin'],['goal',st=>S.gAmt>0&&st.saved>=S.gAmt,'star'],
+ ['f10',st=>S.fs.length>=10,'book'],['f25',st=>S.fs.length>=25,'book'],['f50',st=>S.fs.length>=50,'book']
 ];
+const bdText=id=>(C.badges[id]||I18N_CONTENT.de.badges[id]||[id,'']);
+
+// ---- Fakten
 function pickFact(){
  if(S.factMode==='off')return null;
  const [p,gap]=S.factMode==='rare'?[0.15,2*HR]:[0.33,30*6e4];
  if(Date.now()-S.fl<gap||Math.random()>p)return null;
- if(!S.fq.length){S.fq=FACTS.map((_,i)=>i);for(let i=S.fq.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[S.fq[i],S.fq[j]]=[S.fq[j],S.fq[i]]}}
+ if(!S.fq.length){S.fq=C.facts.map((_,i)=>i);for(let i=S.fq.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[S.fq[i],S.fq[j]]=[S.fq[j],S.fq[i]]}}
  const i=S.fq.shift();S.fl=Date.now();if(!S.fs.includes(i))S.fs.push(i);return i;
 }
 let factT;
 function showFact(i){
- $('factText').textContent=FACTS[i][0];$('factSrc').textContent='Quelle: '+FACTS[i][1];
+ $('factText').textContent=C.facts[i];$('factSrc').textContent=t('source',{t:FACT_SRC[i]});
  const f=$('fact');f.classList.remove('show');void f.offsetWidth;f.classList.add('show');
  clearTimeout(factT);factT=setTimeout(()=>f.classList.remove('show'),25000);
 }
 
+// ---- Statistik
 function stats(){
  const now=Date.now(),t0=dayStart(now),ev=S.ev,n=ev.length;
  const m=new Map();let total=0;
@@ -605,7 +566,7 @@ function stats(){
  const sumRange=(a,b)=>{let c=0,k=0;for(const e of ev)if(e[0]>=a&&e[0]<b){c+=e[1];k++}return[k,c]};
  const st={now,t0,m,n,total,sumRange};
  const td=new Date(t0);
- const wk=addDays(t0,-((td.getDay()+6)%7));
+ const wk=addDays(t0,-((td.getDay()+6)%7));st.wk=wk;
  const mo=new Date(td.getFullYear(),td.getMonth(),1).getTime();
  st.today=sumRange(t0,Infinity);st.week=sumRange(wk,Infinity);st.month=sumRange(mo,Infinity);
  const lw=addDays(wk,-7);st.lastSame=sumRange(lw,lw+(now-wk));
@@ -615,20 +576,28 @@ function stats(){
  const a7=Math.max(addDays(t0,-6),st.first),l7=sumRange(a7,Infinity);
  const span=n?Math.min(7,Math.round((t0-a7)/DAY)+1):1;
  st.avgN=l7[0]/span;st.avgC=l7[1]/span;
- let mg=0;for(let i=1;i<n;i++)mg=Math.max(mg,ev[i][0]-ev[i-1][0]);
+ let mg=0,pausePts=0,pauseWk=0;
+ for(let i=1;i<n;i++){const g=ev[i][0]-ev[i-1][0];mg=Math.max(mg,g);const pts=Math.max(0,Math.floor(g/HR)-1);pausePts+=pts;if(ev[i][0]>=wk)pauseWk+=pts}
  st.cur=n?now-ev[n-1][0]:0;st.maxGap=Math.max(mg,st.cur);
+ if(n){const pts=Math.max(0,Math.floor(st.cur/HR)-1);pausePts+=pts;pauseWk+=pts}
  let mx=null,mn=null,free=0;
  for(const[k,o]of days){if(!mx||o.n>mx[1])mx=[k,o.n];if(!mn||o.n<mn[1])mn=[k,o.n];if(!o.n)free++}
  if(n&&(!mx||st.today[0]>mx[1]))mx=[t0,st.today[0]];
  st.mx=mx;st.mn=mn;st.free=free;
- let run=0,best=0,ld=0;
- if(S.goal>0)for(const[,o]of days){if(o.n<=S.goal){run++;ld++;best=Math.max(best,run)}else run=0}
- st.limRun=run;st.limBest=best;st.limDays=ld;
+ // Limit (Plan oder festes Tageslimit) pro Tag
+ let run=0,best=0,ld=0,ldWk=0,pk=0,pt=0,pgd=false,pkWk=0;
+ for(const[k,o]of days){
+  const lim=limitFor(k);
+  if(lim==null){run=0;continue}
+  if(o.n<=lim){run++;ld++;best=Math.max(best,run);if(k>=wk)ldWk++}else run=0;
+  if(S.plan.on&&k>=dayStart(S.plan.start)){pt++;if(o.n<=lim){pk++;if(k>=wk)pkWk++;if(lim===S.plan.target)pgd=true}}
+ }
+ st.limRun=run;st.limBest=best;st.limDays=ld;st.planKept=pk;st.planTotal=pt;st.planGoalDay=pgd;
  let b=null;
  if(S.base>0)b={n:S.base,from:st.first};
  else if(days.length>=7){let s=0;for(let i=0;i<7;i++)s+=days[i][1].n;b={n:s/7,from:days.length>7?days[7][0]:t0}}
- st.base=b;let sv=0,below=0;const pr=prod().price;
- if(b)for(const[k,o]of days)if(k>=b.from){const d=b.n-o.n;if(d>0){sv+=d*pr;below++}}
+ st.base=b;let sv=0,below=0,belowWk=0;const pr=prod().price;
+ if(b)for(const[k,o]of days)if(k>=b.from){const d=b.n-o.n;if(d>0){sv+=d*pr;below++;if(k>=wk)belowWk++}}
  st.saved=sv;st.below=below;
  const w1=sumRange(addDays(wk,-7),wk)[0],w2=sumRange(addDays(wk,-14),addDays(wk,-7))[0];
  st.betterWeek=st.first<=addDays(wk,-14)&&w1<w2;
@@ -636,112 +605,147 @@ function stats(){
  st.betterMonth=st.first<=m2&&sumRange(m1,mo)[0]<sumRange(m2,m1)[0];
  st.track=n?Math.round((t0-st.first)/DAY)+1:0;
  st.tagged=ev.filter(e=>e[2]).length;
- // Tagesdetails: erste/letzte Zigarette pro ganzem Tag
  const fl=new Map();for(const e of ev){const k=dayStart(e[0]);if(k>=t0)continue;const h=new Date(e[0]).getHours();const o=fl.get(k);if(!o)fl.set(k,[h,h]);else o[1]=h}
- let fr=0,frb=0,u5=0,half=0;
- for(const[k,o]of days){if(!o.n){fr++;frb=Math.max(frb,fr)}else fr=0;if(o.n<5)u5++;if(b&&k>=b.from&&o.n<=b.n/2)half++}
+ let fr=0,frb=0,u5=0,half=0,freeWk=0;
+ for(const[k,o]of days){if(!o.n){fr++;frb=Math.max(frb,fr);if(k>=wk)freeWk++}else fr=0;if(o.n<5)u5++;if(b&&k>=b.from&&o.n<=b.n/2)half++}
  st.freeRun=frb;st.under5=u5;st.half=half;
  let l10=0,l12=0,er=0;for(const[,o]of fl){if(o[0]>=10)l10++;if(o[0]>=12)l12++;if(o[1]<20)er++}
  st.late10=l10;st.late12=l12;st.early=er;
+ // Rangpunkte: nie fürs Rauchen, nur für Pausen und gute Tage
+ const bdN=Object.keys(S.got).length,bdWk=Object.values(S.got).filter(x=>x>=wk).length;
+ st.points=n?pausePts+20*ld+50*free+15*below+10*pk+5*bdN:0;
+ st.pointsWk=n?pauseWk+20*ldWk+50*freeWk+15*belowWk+10*pkWk+5*bdWk:0;
+ let r=0;for(let i=0;i<RANK_MIN.length;i++)if(st.points>=RANK_MIN[i])r=i;st.rank=r;
  return st;
 }
 
-let R='14',initial=true,bdAll=false;
+let R='14',initial=true,bdAll=false,shown=0,raf;
 function render(){
  const st=stats();
  countTo($('total'),st.total);
  $('todayN').textContent=st.today[0];
  $('todayC').textContent=chf(st.today[1]);
- $('prods').innerHTML=S.products.length>1?S.products.map(p=>`<button class="chip${p.id===S.active?' on':''}" data-p="${esc(p.id)}">${esc(p.name)} · ${fmt.format(p.price)}</button>`).join(''):'';
- // Übersicht
- const over=S.goal>0&&st.today[0]>S.goal;
- let cmp=`<span>${st.week[0]} Stück</span>`;
- if(st.lastSame[0]){const p=Math.round((st.week[0]-st.lastSame[0])/st.lastSame[0]*100);cmp=`<span class="${p<=0?'good':'bad'}">${p>0?'+':p<0?'−':'±'}${Math.abs(p)} % vs. Vorwoche</span>`}
+ $('prods').innerHTML=S.products.length>1?S.products.map(p=>`<button class="chip${p.id===S.active?' on':''}" data-p="${esc(p.id)}">${esc(pname(p.id))} · ${fmt.format(p.price)}</button>`).join(''):'';
+ const lim=limitFor(st.t0),over=lim!=null&&st.today[0]>lim;
+ let cmp=`<span>${st.week[0]} ${esc(t('pcs'))}</span>`;
+ if(st.lastSame[0]){const p=Math.round((st.week[0]-st.lastSame[0])/st.lastSame[0]*100);cmp=`<span class="${p<=0?'good':'bad'}">${esc(t('vsLastWeek',{p:(p>0?'+':p<0?'−':'±')+Math.abs(p)}))}</span>`}
  $('tiles').innerHTML=[
-  ['Heute',st.today[0]+' Stk',`<span>${S.goal>0?'Limit '+S.goal+(over?' überschritten':''):chf(st.today[1])}</span>`,over],
-  ['Diese Woche',chf(st.week[1]),cmp],
-  ['Dieser Monat',chf(st.month[1]),`<span>${st.month[0]} Stück</span>`],
-  ['Ø pro Tag',st.avgN.toFixed(1)+' Stk',`<span>${chf(st.avgC)}</span>`],
- ].map(([a,b,c,h])=>`<div class="tile${h?' hot':''}"><small>${a}</small><strong>${b}</strong>${c}</div>`).join('');
- // Sparmodus
- if(st.base){$('saved').textContent=chf(st.saved);$('savedT').textContent=`Normalwert ${st.base.n.toFixed(1)} Stk/Tag${S.base>0?'':' (automatisch)'} · ${st.below} ${st.below===1?'Tag':'Tage'} darunter`}
- else{$('saved').textContent='Bald';$('savedT').textContent=`Startet nach 7 erfassten Tagen (noch ${7-st.days.length}) oder sofort, wenn du in den Einstellungen deinen Normalwert eingibst.`}
+  [t('today'),st.today[0]+' '+t('pcsShort'),`<span>${esc(lim!=null?t(over?'limitOver':'limit',{n:lim}):chf(st.today[1]))}</span>`,over],
+  [t('thisWeek'),chf(st.week[1]),cmp],
+  [t('thisMonth'),chf(st.month[1]),`<span>${st.month[0]} ${esc(t('pcs'))}</span>`],
+  [t('avgDay'),st.avgN.toFixed(1)+' '+t('pcsShort'),`<span>${chf(st.avgC)}</span>`],
+ ].map(([a,b,c,h])=>`<div class="tile${h?' hot':''}"><small>${esc(a)}</small><strong>${esc(b)}</strong>${c}</div>`).join('');
+ renderPlan(st);renderRank(st);
+ if(st.base){$('saved').textContent=chf(st.saved);$('savedT').textContent=t('normal',{n:st.base.n.toFixed(1)})+(S.base>0?'':t('auto'))+' · '+(st.below===1?t('dayBelow'):t('daysBelow',{n:st.below}))}
+ else{$('saved').textContent=t('soon');$('savedT').textContent=t('saveStart',{n:7-st.days.length})}
  const g=S.gAmt>0?Math.min(1,st.saved/S.gAmt):0;
- $('goalName').textContent=S.gName||'Sparziel';
+ $('goalName').textContent=S.gName||t('goalDefault');
  $('goalPct').textContent=Math.floor(g*100)+' %';
  $('goalBar').style.width=g*100+'%';
- $('goalT').textContent=`${chf(st.saved)} von ${chf(S.gAmt)}`+(g>=1?' · erreicht!':'');
+ $('goalT').textContent=t('goalOf',{a:chf(st.saved),b:chf(S.gAmt)})+(g>=1?t('reachedSfx'):'');
  chart(st);heat();trig();
- // Rekorde
  $('recs').innerHTML=[
-  ['Längste Pause',st.n?fmtDur(st.maxGap):'–',st.n&&st.cur>=st.maxGap?'läuft gerade':'am Stück'],
-  ['Meiste an einem Tag',st.mx?st.mx[1]+' Stk':'–',st.mx?dstr(st.mx[0]):''],
-  ['Wenigste an einem Tag',st.mn?st.mn[1]+' Stk':'–',st.mn?dstr(st.mn[0]):'ab dem 1. ganzen Tag'],
-  ['Rauchfreie Tage',String(st.free),'ganze Tage ohne'],
- ].map(([a,b,c])=>`<div class="tile"><small>${a}</small><strong>${b}</strong><span>${c}</span></div>`).join('');
- // Erfolge
+  [t('longest'),st.n?fmtDur(st.maxGap):'–',st.n&&st.cur>=st.maxGap?t('running'):t('atOnce')],
+  [t('most'),st.mx?st.mx[1]+' '+t('pcsShort'):'–',st.mx?dstr(st.mx[0]):''],
+  [t('least'),st.mn?st.mn[1]+' '+t('pcsShort'):'–',st.mn?dstr(st.mn[0]):t('fromFirst')],
+  [t('freeDays'),String(st.free),t('wholeDays')],
+ ].map(([a,b,c])=>`<div class="tile"><small>${esc(a)}</small><strong>${esc(b)}</strong><span>${esc(c)}</span></div>`).join('');
  const fresh=[];
- for(const b of BD)if(!S.got[b[0]]&&b[3](st)){S.got[b[0]]=Date.now();fresh.push(b[1])}
- if(fresh.length){save();if(!initial)toast('Erfolg freigeschaltet: '+fresh[0])}
+ for(const b of BD)if(!S.got[b[0]]&&b[1](st)){S.got[b[0]]=Date.now();fresh.push(bdText(b[0])[0])}
+ let rankMsg=null;
+ if(st.rank>S.rank){if(!initial)rankMsg=t('rankUp',{t:C.ranks[st.rank]});S.rank=st.rank}
+ if(fresh.length||rankMsg)save();
+ if(!initial&&(rankMsg||fresh.length))toast(rankMsg||t('bdNew',{t:fresh[0]}));
  const sorted=BD.filter(b=>S.got[b[0]]).sort((a,c)=>S.got[c[0]]-S.got[a[0]]).concat(BD.filter(b=>!S.got[b[0]]));
- $('badges').innerHTML=(bdAll?sorted:sorted.slice(0,9)).map(b=>`<div class="bd${S.got[b[0]]?' on':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[b[4]]}</svg><strong>${b[1]}</strong><span>${b[2]}</span></div>`).join('');
- $('bdMore').textContent=bdAll?'Weniger anzeigen':`Alle ${BD.length} Erfolge anzeigen`;
- $('bdT').textContent=`${BD.filter(b=>S.got[b[0]]).length} von ${BD.length}`;
- // Hochrechnung & Gegenwert
- $('projY').textContent=chf(st.avgC*365)+' / Jahr';
- $('projT').textContent=st.avgN?`≈ ${Math.round(st.avgN*365).toLocaleString('de-CH')} Zigaretten · ${chf(st.avgC*30.4)} pro Monat`:'Noch zu wenig Daten';
- $('swap').innerHTML=ITEMS.map(([nm,p,v,ic])=>`<div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ic}</svg><strong>${(st.total/v).toFixed(st.total/v<10?1:0)}</strong><span>${nm} ${p}</span></div>`).join('');
+ $('badges').innerHTML=(bdAll?sorted:sorted.slice(0,9)).map(b=>{const [ti,de]=bdText(b[0]);return `<div class="bd${S.got[b[0]]?' on':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[b[2]]}</svg><strong>${esc(ti)}</strong><span>${esc(de)}</span></div>`}).join('');
+ $('bdMore').textContent=bdAll?t('bdLess'):t('bdAll',{n:BD.length});
+ $('bdT').textContent=t('bdOf',{a:BD.filter(b=>S.got[b[0]]).length,b:BD.length});
+ $('projY').textContent=t('perYear',{c:chf(st.avgC*365)});
+ $('projT').textContent=st.avgN?t('projT',{n:num(Math.round(st.avgN*365)),c:chf(st.avgC*30.4)}):t('projNone');
+ $('swap').innerHTML=ITEMS.map(([v,ic],i)=>`<div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ic}</svg><strong>${(st.total/v).toFixed(st.total/v<10?1:0)}</strong><span>${esc(C.items[i])} ${esc(t('each',{c:chf(v)}))}</span></div>`).join('');
  $('undo').disabled=!st.n;
  tick();
+ submitScores(st);
  initial=false;
+}
+
+function renderPlan(st){
+ const p=S.plan,el=$('plan');
+ if(!p.on){el.classList.remove('over');el.innerHTML=`<p style="margin:0">${esc(t('planOff'))}</p><button class="pill go" id="planGo">${esc(t('planSetup'))}</button>`;return}
+ const t0=st.t0,lim=planLimit(t0),n=st.today[0],start=dayStart(p.start);
+ const totalSteps=Math.ceil((p.from-p.target)/p.step);
+ const curStep=Math.min(totalSteps,Math.floor(Math.max(0,daysBetween(start,t0))/p.every));
+ const steps=[];for(let i=0;i<=totalSteps;i++)steps.push(Math.max(p.target,p.from-i*p.step));
+ const maxV=Math.max(1,p.from);
+ let next='';
+ if(lim>p.target){const nd=addDays(start,(curStep+1)*p.every);next=t('planNext',{d:dlong(nd),n:Math.max(p.target,lim-p.step)})+'. '+t('planTarget',{n:p.target,d:dlong(addDays(start,totalSteps*p.every))})}
+ else next=t('planReached',{n:p.target});
+ el.classList.toggle('over',n>lim);
+ el.innerHTML=`<div class="head"><div><small>${esc(t('planToday'))}</small><strong>${lim}<em>${esc(t('planOfToday',{a:n,b:lim}))}</em></strong></div></div>
+ <div class="steps">${steps.map((v,i)=>`<i class="${i<curStep?'past':i===curStep?(v===p.target?'goal':'now'):v===p.target?'goal':''}" style="height:${Math.max(8,v/maxV*100)}%" title="${v}"></i>`).join('')}</div>
+ <div class="ends"><span>${esc(t('planStart',{a:p.from}))}</span><span>${esc(t('planGoalL',{a:p.target}))}</span></div>
+ <p>${esc(next)}</p><p>${esc(t('planKept',{k:st.planKept,t:st.planTotal}))}</p>
+ <button class="pill" id="planGo">${esc(t('planEdit'))}</button>`;
+}
+
+function emblem(r){
+ const c=RANK_COL[r];
+ const gem=r>=5?'<path d="M36 40h24l6 8-18 20-18-20z" fill="#fff" opacity=".85"/><path d="M36 40l12 28M60 40L48 68M30 48h36" stroke="'+c+'" stroke-width="1.5" fill="none"/>':r===4?'<circle cx="48" cy="52" r="13" fill="#fff" opacity=".8"/><circle cx="48" cy="52" r="7" fill="'+c+'"/>':r===3?'<path d="M48 36l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z" fill="#fff" opacity=".9"/>':r===0?'<path d="M34 44h28M34 52h28M34 60h28" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".55"/>':'<text x="48" y="61" text-anchor="middle" font-family="Sora,system-ui,sans-serif" font-weight="800" font-size="24" fill="#fff" opacity=".9">'+['','III','II'][r]+'</text>';
+ return `<svg viewBox="0 0 96 96" aria-hidden="true"><defs><linearGradient id="rg${r}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity=".65"/></linearGradient></defs><path d="M48 6l34 12v26c0 22-15 36-34 44C29 80 14 66 14 44V18z" fill="url(#rg${r})" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>${gem}</svg>`;
+}
+function renderRank(st){
+ const r=st.rank,c=RANK_COL[r],nextMin=RANK_MIN[r+1];
+ const k=nextMin?Math.min(1,(st.points-RANK_MIN[r])/(nextMin-RANK_MIN[r])):1;
+ const el=$('rank');el.style.setProperty('--rc',c);
+ el.innerHTML=`${emblem(r)}<div><small>${esc(t('rankTitle'))}</small><strong>${esc(C.ranks[r])}</strong><div class="track"><i style="width:${k*100}%"></i></div><p>${esc(t('rankPts',{n:num(st.points)}))} · ${esc(nextMin?t('rankNext',{n:num(nextMin-st.points),r:C.ranks[r+1]}):t('rankMax'))}</p></div>`;
+ $('ladder').innerHTML=RANK_COL.map((cc,i)=>`<span class="${i<=r?'on':''}" style="--c:${cc}" title="${esc(C.ranks[i])}"></span>`).join('');
+ $('rankWeek').textContent=t('rankWeek',{n:num(st.pointsWk)});
 }
 
 function chart(st){
  const cols=[],t0=st.t0;
- if(R==='12m'){const d=new Date(t0);for(let i=11;i>=0;i--){const a=new Date(d.getFullYear(),d.getMonth()-i,1),b=new Date(d.getFullYear(),d.getMonth()-i+1,1);cols.push({n:st.sumRange(a.getTime(),b.getTime())[0],l:MON[a.getMonth()],now:i===0})}}
- else{const N=+R;for(let i=N-1;i>=0;i--){const k=addDays(t0,-i),dd=new Date(k);cols.push({n:(st.m.get(k)||{n:0}).n,l:N===14?WD[(dd.getDay()+6)%7]:(i%5===0?dd.getDate()+'.':''),now:i===0})}}
- const max=Math.max(1,...cols.map(c=>c.n)),lab=cols.length<=14,tpl=`repeat(${cols.length},minmax(0,1fr))`;
+ if(R==='12m'){const d=new Date(t0);for(let i=11;i>=0;i--){const a=new Date(d.getFullYear(),d.getMonth()-i,1),b=new Date(d.getFullYear(),d.getMonth()-i+1,1);cols.push({n:st.sumRange(a.getTime(),b.getTime())[0],l:mon(a.getMonth()),now:i===0})}}
+ else{const N=+R;for(let i=N-1;i>=0;i--){const k=addDays(t0,-i),dd=new Date(k);cols.push({n:(st.m.get(k)||{n:0}).n,l:N===14?wd((dd.getDay()+6)%7):(i%5===0?dd.getDate()+'.':''),now:i===0})}}
+ const lim=R==='12m'?null:limitFor(t0);
+ const max=Math.max(1,...cols.map(c=>c.n),lim||0),lab=cols.length<=14,tpl=`repeat(${cols.length},minmax(0,1fr))`;
  $('bars').style.gridTemplateColumns=tpl;$('days').style.gridTemplateColumns=tpl;
  $('bars').innerHTML=cols.map(c=>`<div class="bar${c.now?' now':''}" style="height:${c.n/max*100}%">${lab&&c.n?`<em>${c.n}</em>`:''}</div>`).join('');
- $('days').innerHTML=cols.map(c=>`<span class="${c.now?'now':''}">${c.l}</span>`).join('');
- const tot=cols.reduce((s,c)=>s+c.n,0);
- $('chartT').textContent=`${tot} Stück im Zeitraum · Spitze ${max===1&&!tot?0:max} pro ${R==='12m'?'Monat':'Tag'}`;
+ const ll=$('limLine');if(lim!=null&&lim>0){ll.hidden=false;ll.style.bottom=(lim/max*130)+'px'}else ll.hidden=true;
+ $('days').innerHTML=cols.map(c=>`<span class="${c.now?'now':''}">${esc(c.l)}</span>`).join('');
+ const tot=cols.reduce((s,c)=>s+c.n,0),peak=Math.max(0,...cols.map(c=>c.n));
+ $('chartT').textContent=t('chartCap',{n:tot,m:peak,u:R==='12m'?t('perMonth'):t('perDay')});
 }
-
 function heat(){
  const h=Array.from({length:7},()=>Array(12).fill(0));
  for(const e of S.ev){const d=new Date(e[0]);h[(d.getDay()+6)%7][d.getHours()>>1]++}
  const hm=Math.max(1,...h.flat());let best=[0,0,0];
- $('heat').innerHTML=h.map((r,w)=>`<b>${WD[w]}</b>`+r.map((v,b)=>{if(v>best[0])best=[v,w,b];return `<i style="--a:${Math.round(v/hm*100)}%" title="${v}"></i>`}).join('')).join('');
+ $('heat').innerHTML=h.map((r,w)=>`<b>${esc(wd(w))}</b>`+r.map((v,b)=>{if(v>best[0])best=[v,w,b];return `<i style="--a:${Math.round(v/hm*100)}%" title="${v}"></i>`}).join('')).join('');
  $('hl').innerHTML='<span></span>'+Array.from({length:12},(_,b)=>`<span>${b%2?'':b*2+'h'}</span>`).join('');
- $('heatT').textContent=best[0]?`Am meisten: ${WDL[best[1]]} zwischen ${best[2]*2} und ${best[2]*2+2} Uhr (${best[0]} Stück)`:'Sobald du Einträge hast, siehst du hier deine Muster.';
+ $('heatT').textContent=best[0]?t('heatMost',{d:wd(best[1],true),a:best[2]*2,b:best[2]*2+2,n:best[0]}):t('heatEmpty');
 }
-
 function trig(){
  const tc={};let tagged=0;
  for(const e of S.ev)if(e[2]){tc[e[2]]=(tc[e[2]]||0)+1;tagged++}
  const tl=Object.entries(tc).sort((a,b)=>b[1]-a[1]),tm=Math.max(1,...tl.map(x=>x[1]));
- $('trig').innerHTML=tl.length?tl.map(([k,v])=>`<div class="tr"><span>${esc(k)}</span><div><i style="width:${v/tm*100}%"></i></div><b>${v}</b></div>`).join(''):'<p class="empty">Tippe nach dem Anzünden auf einen Auslöser. Dann siehst du hier, was dich am häufigsten zur Zigarette greifen lässt.</p>';
- $('trigT').textContent=S.ev.length?`${tagged} von ${S.ev.length} markiert`:'';
+ $('trig').innerHTML=tl.length?tl.map(([k,v])=>`<div class="tr"><span>${esc(trigName(k))}</span><div><i style="width:${v/tm*100}%"></i></div><b>${v}</b></div>`).join(''):`<p class="empty">${esc(t('trigEmpty'))}</p>`;
+ $('trigT').textContent=S.ev.length?t('trigMarked',{a:tagged,b:S.ev.length}):'';
 }
-
-let shown=0,raf;
 function countTo(el,to){
  cancelAnimationFrame(raf);const from=shown,st=performance.now();
- const step=t=>{const k=Math.min(1,(t-st)/450),v=from+(to-from)*(1-(1-k)**3);el.textContent=fmt.format(v);shown=v;if(k<1)raf=requestAnimationFrame(step);else shown=to};
+ const step=x=>{const k=Math.min(1,(x-st)/450),v=from+(to-from)*(1-(1-k)**3);el.textContent=fmt.format(v);shown=v;if(k<1)raf=requestAnimationFrame(step);else shown=to};
  raf=requestAnimationFrame(step);
 }
-
 function tick(){
  const ev=S.ev,g=S.pauseH*HR;
- if(!ev.length){$('since').textContent='Noch keine Zigarette erfasst';$('pbar').style.width='0%';$('pgoal').textContent=`Pausenziel: ${S.pauseH} Std.`;$('pcard').classList.remove('done');return}
+ if(!ev.length){$('since').textContent=t('noneYet');$('pbar').style.width='0%';$('pgoal').textContent=t('pauseGoal',{h:hrs(S.pauseH)});$('pcard').classList.remove('done');return}
  const ms=Date.now()-ev[ev.length-1][0];let s=Math.floor(ms/1000);
  const h=Math.floor(s/3600),m=Math.floor(s%3600/60);s%=60;
- $('since').innerHTML='Letzte vor <b class="num">'+(h?h+'h ':'')+(h||m?m+'m ':'')+s+'s</b>';
+ const dur=(h?h+'h ':'')+(h||m?m+'m ':'')+s+'s';
+ $('since').innerHTML=esc(t('lastAgo',{t:'\u0000'})).replace('\u0000','<b class="num">'+dur+'</b>');
  const k=Math.min(1,ms/g);
  $('pbar').style.width=k*100+'%';
  $('pcard').classList.toggle('done',k>=1);
- $('pgoal').textContent=k>=1?`Pausenziel von ${S.pauseH} Std. erreicht`:`Noch ${fmtDur(g-ms)} bis zum Pausenziel von ${S.pauseH} Std.`;
+ $('pgoal').textContent=k>=1?t('pauseReached',{h:hrs(S.pauseH)}):t('pauseLeft',{d:fmtDur(g-ms),h:hrs(S.pauseH)});
 }
 setInterval(tick,1000);
 setInterval(render,60000);
@@ -749,50 +753,69 @@ setInterval(render,60000);
 function fx(){
  const st=$('stage'),r=st.getBoundingClientRect();
  for(let i=0;i<7;i++){const p=document.createElement('div');p.className='smoke';p.style.left=(r.width/2-13+(Math.random()*40-20))+'px';p.style.top=(r.height*0.35)+'px';p.style.setProperty('--dx',(Math.random()*80-40)+'px');p.style.animationDelay=(i*0.08)+'s';st.appendChild(p);setTimeout(()=>p.remove(),2600)}
- const t=document.createElement('div');t.className='plus num';t.textContent='+'+fmt.format(prod().price);t.style.top=(r.height*0.15)+'px';st.appendChild(t);setTimeout(()=>t.remove(),1200);
+ const x=document.createElement('div');x.className='plus num';x.textContent='+'+fmt.format(prod().price);x.style.top=(r.height*0.15)+'px';st.appendChild(x);setTimeout(()=>x.remove(),1200);
  const b=$('light');b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');
  try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}
  haptic();
 }
+function toast(msg){const x=$('toast');x.textContent=msg;x.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>x.classList.remove('show'),2400)}
 
-function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2200)}
+// ---- Game Center (nur iOS-App)
+const GC=()=>NATIVE&&P.GameCenter;
+let lastSent='';
+function submitScores(st){
+ if(!GC()||!S.gc)return;
+ const key=st.points+'/'+st.pointsWk;if(key===lastSent)return;lastSent=key;
+ P.GameCenter.submit({total:st.points,weekly:st.pointsWk}).catch(()=>{});
+}
+async function gcSignIn(){try{const r=await P.GameCenter.signIn();return !!(r&&r.authenticated)}catch(e){return false}}
+$('compare').addEventListener('click',async()=>{
+ if(!GC()){toast(t('compareWeb'));return}
+ if(!S.gc){if(!await gcSignIn()){toast(t('gcFail'));return}S.gc=true;save();lastSent='';render()}
+ try{await P.GameCenter.show()}catch(e){toast(t('gcFail'))}
+});
 
-// Auslöser-Schnellwahl
-$('whyChips').innerHTML=TRIG.map(t=>`<button class="chip" data-t="${t}">${t}</button>`).join('');
+// ---- Ereignisse
 let whyT;
 const hideWhy=()=>$('why').classList.remove('show');
 function showWhy(){$('why').classList.add('show');clearTimeout(whyT);whyT=setTimeout(hideWhy,7000)}
-$('whyChips').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b||!S.ev.length)return;S.ev[S.ev.length-1][2]=b.dataset.t;save();hideWhy();render();toast('Auslöser: '+b.dataset.t)});
-
+$('whyChips').addEventListener('click',e=>{const b=e.target.closest('[data-t2]');if(!b||!S.ev.length)return;S.ev[S.ev.length-1][2]=b.dataset.t2;save();hideWhy();render();toast(t('trigSet',{t:trigName(b.dataset.t2)}))});
 $('light').addEventListener('click',()=>{
  const p=prod();S.ev.push([Date.now(),p.price,null,p.id]);
  const fi=pickFact();save();fx();render();showWhy();
  if(fi!=null)showFact(fi);
- const n=S.ev.filter(e=>e[0]>=dayStart(Date.now())).length;
- if(S.goal>0&&n===S.goal+1)toast('Tageslimit von '+S.goal+' überschritten');
+ const t0=dayStart(Date.now()),n=S.ev.filter(e=>e[0]>=t0).length,lim=limitFor(t0);
+ if(lim!=null&&n===lim+1)toast(t('limitOverToast',{n:lim}));
 });
-$('undo').addEventListener('click',()=>{if(!S.ev.length)return;S.ev.pop();save();hideWhy();render();toast('Letzter Eintrag entfernt')});
+$('undo').addEventListener('click',()=>{if(!S.ev.length)return;S.ev.pop();save();hideWhy();render();toast(t('removedLast'))});
 $('prods').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;S.active=b.dataset.p;save();render()});
 $('factX').addEventListener('click',()=>{clearTimeout(factT);$('fact').classList.remove('show')});
 $('bdMore').addEventListener('click',()=>{bdAll=!bdAll;render()});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;R=b.dataset.r;for(const x of $('tabs').children)x.classList.toggle('on',x===b);chart(stats())});
+$('plan').addEventListener('click',e=>{if(e.target.closest('#planGo')){openSettings();setTimeout(()=>$('planOn').scrollIntoView({block:'center'}),50)}});
 
-// Sheets
+// ---- Sheets
 const openSheet=id=>$(id).classList.add('open');
-const closeAll=()=>{for(const s of document.querySelectorAll('.sheet'))s.classList.remove('open');armed=false;$('reset').textContent='Alles löschen'};
+let armed=false;
+const closeAll=()=>{for(const s of document.querySelectorAll('.sheet'))s.classList.remove('open');armed=false;$('reset').textContent=t('reset')};
 for(const s of document.querySelectorAll('.sheet'))s.addEventListener('click',e=>{if(e.target===s||e.target.closest('[data-close]'))closeAll()});
 
-// Einstellungen
 function renderProds(){
- $('plist').innerHTML=S.products.map(p=>`<div class="prow" data-id="${esc(p.id)}"><input type="text" data-f="name" value="${esc(p.name)}" maxlength="24" aria-label="Name"><input type="number" data-f="price" step="0.05" min="0" inputmode="decimal" value="${p.price.toFixed(2)}" aria-label="Preis in CHF"><button class="x" data-f="del" aria-label="Marke entfernen"${S.products.length<2?' disabled':''}>×</button></div>`).join('');
+ $('plist').innerHTML=S.products.map(p=>`<div class="prow" data-id="${esc(p.id)}"><input type="text" data-f="name" value="${esc(pname(p.id))}" maxlength="24" aria-label="${esc(t('name'))}"><input type="number" data-f="price" step="0.05" min="0" inputmode="decimal" value="${p.price.toFixed(2)}" aria-label="${esc(t('priceChf'))}"><button class="x" data-f="del" aria-label="${esc(t('removeBrand'))}"${S.products.length<2?' disabled':''}>×</button></div>`).join('');
 }
-$('openSet').addEventListener('click',()=>{
- renderProds();$('goal').value=S.goal;$('pauseH').value=S.pauseH;$('base').value=S.base;$('gName').value=S.gName;$('gAmt').value=S.gAmt;$('factMode').value=S.factMode;$('notify').checked=S.notify;$('notifyRow').hidden=!NATIVE;$('io').value='';
+function fillPlan(){const p=S.plan;$('planOn').checked=p.on;$('planFrom').value=p.from;$('planStep').value=p.step;$('planEvery').value=p.every;$('planTarget').value=p.target}
+function openSettings(){
+ renderProds();fillPlan();setIcon();
+ $('lang').value=S.lang;$('goal').value=S.goal;$('pauseH').value=S.pauseH;$('base').value=S.base;$('gName').value=S.gName;$('gAmt').value=S.gAmt;$('factMode').value=S.factMode;
+ $('notify').checked=S.notify;$('notifyRow').hidden=!NATIVE;$('gcOn').checked=S.gc;$('gcBox').hidden=!GC();$('io').value='';
  openSheet('sheet');
-});
+}
+$('openSet').addEventListener('click',openSettings);
+$('lang').addEventListener('change',e=>{setLang(e.target.value);save();setIcon();renderProds();shown=0;render()});
+$('iconPick').addEventListener('click',e=>{const b=e.target.closest('[data-ic]');if(!b)return;S.icon=b.dataset.ic;save();setIcon()});
 $('plist').addEventListener('change',e=>{
  const row=e.target.closest('.prow'),p=row&&S.products.find(x=>x.id===row.dataset.id);if(!p)return;
- if(e.target.dataset.f==='name')p.name=e.target.value.trim()||'Marke';
+ if(e.target.dataset.f==='name'){const v=e.target.value.trim();p.name=(!v||v===t('brandDefault'))&&p.name==='Zigarette'?'Zigarette':(v||t('newBrand'))}
  if(e.target.dataset.f==='price'){const v=parseFloat(e.target.value);if(v>=0)p.price=Math.round(v*100)/100}
  save();render();
 });
@@ -801,98 +824,108 @@ $('plist').addEventListener('click',e=>{
  const id=b.closest('.prow').dataset.id;S.products=S.products.filter(x=>x.id!==id);
  if(S.active===id)S.active=S.products[0].id;save();renderProds();render();
 });
-$('addP').addEventListener('click',()=>{const id='p'+Date.now().toString(36);S.products.push({id,name:'Neue Marke',price:0.5});save();renderProds();render()});
-const num=(id,fn)=>$(id).addEventListener('change',e=>{fn(e.target.value);save();render()});
-num('goal',v=>S.goal=Math.max(0,parseInt(v)||0));
-num('pauseH',v=>S.pauseH=Math.max(0.5,parseFloat(v)||2));
-num('base',v=>S.base=Math.max(0,parseFloat(v)||0));
-num('gAmt',v=>S.gAmt=Math.max(1,parseFloat(v)||79));
+$('addP').addEventListener('click',()=>{S.products.push({id:'p'+Date.now().toString(36),name:t('newBrand'),price:0.5});save();renderProds();render()});
+const onNum=(id,fn)=>$(id).addEventListener('change',e=>{fn(e.target.value);save();render()});
+onNum('goal',v=>S.goal=Math.max(0,parseInt(v)||0));
+onNum('pauseH',v=>S.pauseH=Math.max(0.5,parseFloat(v)||2));
+onNum('base',v=>S.base=Math.max(0,parseFloat(v)||0));
+onNum('gAmt',v=>S.gAmt=Math.max(1,parseFloat(v)||79));
+$('gName').addEventListener('change',e=>{S.gName=e.target.value.trim()||t('goalDefault');save();render()});
 $('factMode').addEventListener('change',e=>{S.factMode=e.target.value;save()});
+// Plan
+function suggestFrom(){const st=stats();return Math.max(1,Math.round(st.avgN||S.base||10))}
+$('planOn').addEventListener('change',e=>{
+ if(e.target.checked){if(!S.plan.on){S.plan.start=dayStart(Date.now());if(!S.ev.length||!+$('planFrom').dataset.touched)S.plan.from=suggestFrom()}S.plan.on=true;toast(t('planStarted'))}
+ else S.plan.on=false;
+ save();fillPlan();render();
+});
+const onPlan=(id,k,min)=>$(id).addEventListener('change',e=>{e.target.dataset.touched=1;S.plan[k]=Math.max(min,parseInt(e.target.value)||min);if(S.plan.target>=S.plan.from)S.plan.target=Math.max(0,S.plan.from-1);save();fillPlan();render()});
+onPlan('planFrom','from',1);onPlan('planStep','step',1);onPlan('planEvery','every',1);onPlan('planTarget','target',0);
+document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>{const [s,ev]=PRESETS[b.dataset.preset];S.plan.step=s;S.plan.every=ev;if(!S.plan.on){S.plan.on=true;S.plan.start=dayStart(Date.now());S.plan.from=suggestFrom()}save();fillPlan();render();toast(t('planPreset'))}));
+$('planRestart').addEventListener('click',()=>{S.plan.on=true;S.plan.start=dayStart(Date.now());save();fillPlan();render();toast(t('planStarted'))});
 $('notify').addEventListener('change',async e=>{
- if(e.target.checked&&P.LocalNotifications){
-  try{const r=await P.LocalNotifications.requestPermissions();if(r.display!=='granted'){e.target.checked=false;toast('Mitteilungen in den iPhone-Einstellungen erlauben');return}}catch(err){e.target.checked=false;return}
- }
+ if(e.target.checked&&P.LocalNotifications){try{const r=await P.LocalNotifications.requestPermissions();if(r.display!=='granted'){e.target.checked=false;toast(t('notifAllow'));return}}catch(err){e.target.checked=false;return}}
  S.notify=e.target.checked;save();
 });
-$('gName').addEventListener('change',e=>{S.gName=e.target.value.trim()||'Sparziel';save();render()});
-
+$('gcOn').addEventListener('change',async e=>{
+ if(e.target.checked){if(!await gcSignIn()){e.target.checked=false;toast(t('gcFail'));return}toast(t('gcOn'))}
+ S.gc=e.target.checked;lastSent='';save();render();
+});
 function csv(){
  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
- return 'Datum;Uhrzeit;Marke;Preis CHF;Auslöser\n'+S.ev.map(e=>{const d=new Date(e[0]);return [d.toLocaleDateString('de-CH'),d.toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'}),pname(e[3]),e[1].toFixed(2),e[2]||''].map(q).join(';')}).join('\n');
+ return t('csvHead')+'\n'+S.ev.map(e=>{const d=new Date(e[0]);return [d.toLocaleDateString(loc),d.toLocaleTimeString(loc,{hour:'2-digit',minute:'2-digit'}),pname(e[3]),e[1].toFixed(2),e[2]?trigName(e[2]):''].map(q).join(';')}).join('\n');
 }
 $('csvDl').addEventListener('click',async()=>{
  if(NATIVE&&P.Filesystem&&P.Share){
-  try{const w=await P.Filesystem.writeFile({path:'rauchkonto.csv',data:'﻿'+csv(),directory:'CACHE',encoding:'utf8'});
-   await P.Share.share({title:'Rauchkonto Export',url:w.uri})}catch(e){if(!/cancel/i.test(String(e&&e.message)))toast('Export nicht möglich')}
+  try{const w=await P.Filesystem.writeFile({path:'rauchkonto.csv',data:'﻿'+csv(),directory:'CACHE',encoding:'utf8'});await P.Share.share({title:'Rauchkonto',url:w.uri})}catch(e){if(!/cancel/i.test(String(e&&e.message)))toast(t('exportFail'))}
   return;
  }
- try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv()],{type:'text/csv'}));a.download='rauchkonto.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}catch(e){toast('Download nicht möglich, nutze «CSV kopieren»')}});
-async function copy(txt,ok){try{await navigator.clipboard.writeText(txt);toast(ok)}catch(e){$('io').value=txt;$('io').select();toast('Text markiert, bitte kopieren')}}
-$('csvCp').addEventListener('click',()=>copy(csv(),'CSV kopiert'));
-$('exp').addEventListener('click',()=>copy(JSON.stringify(S),'Backup kopiert'));
-$('imp').addEventListener('click',()=>{try{const o=JSON.parse($('io').value);if(!o||!Array.isArray(o.ev))throw 0;S=o;migrate();shown=0;save();render();toast('Backup geladen');closeAll()}catch(e){toast('Ungültiges Backup')}});
-let armed=false;
-$('reset').addEventListener('click',()=>{if(!armed){armed=true;$('reset').textContent='Wirklich? Nochmals tippen';return}S.ev=[];S.got={};save();shown=0;render();closeAll();toast('Alles gelöscht')});
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv()],{type:'text/csv'}));a.download='rauchkonto.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}catch(e){toast(t('dlFail'))}
+});
+async function copy(txt,ok){try{await navigator.clipboard.writeText(txt);toast(ok)}catch(e){$('io').value=txt;$('io').select();toast(t('markedCopy'))}}
+$('csvCp').addEventListener('click',()=>copy(csv(),t('csvCopied')));
+$('exp').addEventListener('click',()=>copy(JSON.stringify(S),t('backupCopied')));
+$('imp').addEventListener('click',()=>{try{const o=JSON.parse($('io').value);if(!o||!Array.isArray(o.ev))throw 0;const lang=S.lang;S=o;migrate();setLang(S.lang||lang);setIcon();shown=0;save();render();toast(t('backupLoaded'));closeAll()}catch(e){toast(t('invalidBackup'))}});
+$('reset').addEventListener('click',()=>{if(!armed){armed=true;$('reset').textContent=t('resetSure');return}S.ev=[];S.got={};S.rank=0;S.plan.on=false;save();shown=0;render();closeAll();toast(t('allDeleted'))});
 
-// Verlauf bearbeiten
+// ---- Verlauf bearbeiten
 let histN=60;
-function dayLabel(k){const t0=dayStart(Date.now());if(k===t0)return 'Heute';if(k===addDays(t0,-1))return 'Gestern';const d=new Date(k);return WD[(d.getDay()+6)%7]+', '+dstr(k)}
+const pad=n=>String(n).padStart(2,'0');
+const locIn=x=>{const d=new Date(x);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`};
+function dayLabel(k){const t0=dayStart(Date.now());if(k===t0)return t('today');if(k===addDays(t0,-1))return t('yesterday');return wd((new Date(k).getDay()+6)%7)+', '+dstr(k)}
 function renderHist(){
- const ev=S.ev;if(!ev.length){$('hlist').innerHTML='<p class="empty" style="margin-top:14px">Noch keine Einträge.</p>';return}
+ const ev=S.ev;if(!ev.length){$('hlist').innerHTML=`<p class="empty" style="margin-top:14px">${esc(t('noEntries'))}</p>`;return}
  const dm=new Map();for(const e of ev){const k=dayStart(e[0]);const o=dm.get(k)||{n:0,c:0};o.n++;o.c+=e[1];dm.set(k,o)}
  let html='',cur=null;const lo=Math.max(0,ev.length-histN),multi=S.products.length>1;
  for(let i=ev.length-1;i>=lo;i--){
   const e=ev[i],k=dayStart(e[0]);
-  if(k!==cur){cur=k;const o=dm.get(k);html+=`<h4>${dayLabel(k)}<span class="num">${o.n} Stk · ${chf(o.c)}</span></h4>`}
-  const opts=TRIG.concat(e[2]&&!TRIG.includes(e[2])?[e[2]]:[]).map(t=>`<option${e[2]===t?' selected':''}>${esc(t)}</option>`).join('');
-  html+=`<div class="he" data-i="${i}"><input type="datetime-local" data-a="t" value="${loc(e[0])}" aria-label="Zeitpunkt"><button data-a="d">Löschen</button><div class="meta"><select data-a="g" aria-label="Auslöser"><option value="">Kein Auslöser</option>${opts}</select><span class="num">${multi?esc(pname(e[3]))+' · ':''}${chf(e[1])}</span></div></div>`;
+  if(k!==cur){cur=k;const o=dm.get(k);html+=`<h4>${esc(dayLabel(k))}<span class="num">${o.n} ${esc(t('pcsShort'))} · ${chf(o.c)}</span></h4>`}
+  const opts=TRIG.concat(e[2]&&!TRIG.includes(e[2])?[e[2]]:[]).map(k2=>`<option value="${esc(k2)}"${e[2]===k2?' selected':''}>${esc(trigName(k2))}</option>`).join('');
+  html+=`<div class="he" data-i="${i}"><input type="datetime-local" data-a="t" value="${locIn(e[0])}" aria-label="${esc(t('when'))}"><button data-a="d">${esc(t('del'))}</button><div class="meta"><select data-a="g" aria-label="${esc(t('trigL'))}"><option value="">${esc(t('noTrig'))}</option>${opts}</select><span class="num">${multi?esc(pname(e[3]))+' · ':''}${chf(e[1])}</span></div></div>`;
  }
- if(lo>0)html+=`<button class="pill more" id="more">Ältere anzeigen (${lo})</button>`;
+ if(lo>0)html+=`<button class="pill more" id="more">${esc(t('older',{n:lo}))}</button>`;
  $('hlist').innerHTML=html;
 }
 $('openHist').addEventListener('click',()=>{histN=60;renderHist();openSheet('hist')});
 $('hlist').addEventListener('change',e=>{
  const row=e.target.closest('.he');if(!row)return;const i=+row.dataset.i,a=e.target.dataset.a;if(!S.ev[i])return;
- if(a==='t'){const t=new Date(e.target.value).getTime();if(!isFinite(t))return;S.ev[i][0]=t;S.ev.sort((x,y)=>x[0]-y[0]);toast('Zeit geändert')}
- if(a==='g'){S.ev[i][2]=e.target.value||null}
+ if(a==='t'){const x=new Date(e.target.value).getTime();if(!isFinite(x))return;S.ev[i][0]=x;S.ev.sort((p,q)=>p[0]-q[0]);toast(t('timeChanged'))}
+ if(a==='g')S.ev[i][2]=e.target.value||null;
  save();render();renderHist();
 });
 $('hlist').addEventListener('click',e=>{
  if(e.target.id==='more'){histN+=100;renderHist();return}
  const b=e.target.closest('[data-a=d]');if(!b)return;
- if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Sicher?';setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.textContent='Löschen'}},3000);return}
- const i=+b.closest('.he').dataset.i;S.ev.splice(i,1);save();render();renderHist();toast('Eintrag gelöscht');
+ if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent=t('sure');setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.textContent=t('del')}},3000);return}
+ S.ev.splice(+b.closest('.he').dataset.i,1);save();render();renderHist();toast(t('entryDeleted'));
 });
 
-// Homescreen-Icon
+// ---- Willkommen
+$('introLangs').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;setLang(b.dataset.l);save();setIcon();render()});
+$('introGo').addEventListener('click',()=>{S.intro=1;save();$('intro').classList.remove('open')});
+
+// ---- Homescreen-Icon (Web)
 try{const c=document.createElement('canvas');c.width=c.height=180;const g=c.getContext('2d');
  g.fillStyle='#0d0b0a';g.fillRect(0,0,180,180);
  const rg=g.createRadialGradient(90,90,10,90,90,90);rg.addColorStop(0,'rgba(255,120,40,.55)');rg.addColorStop(1,'rgba(255,90,31,0)');g.fillStyle=rg;g.fillRect(0,0,180,180);
  g.translate(90,90);g.rotate(-Math.PI/6);g.fillStyle='#efe7df';g.fillRect(-70,-11,110,22);g.fillStyle='#d98a3d';g.fillRect(-70,-11,34,22);g.fillStyle='#ff5a1f';g.fillRect(40,-11,14,22);
  $('ati').href=c.toDataURL('image/png')}catch(e){}
-
-// Offline-Modus (nur auf GitHub Pages, in der App nicht nötig)
 try{if(!NATIVE&&'serviceWorker' in navigator&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-
-// Willkommen (einmalig)
-$('introGo').addEventListener('click',()=>{S.intro=1;save();$('intro').classList.remove('open')});
 
 async function boot(){
  if(NATIVE){
-  // Daten aus dem nativen Speicher laden (iOS kann WebView-Speicher löschen, Preferences nicht)
   try{const r=await P.Preferences.get({key:KEY});if(r&&r.value){S=Object.assign({ev:[]},JSON.parse(r.value));migrate()}}catch(e){}
   await mergePending();
-  // Statusleiste passend zum Hell-/Dunkelmodus
   const mq=matchMedia('(prefers-color-scheme: dark)');
   const sb=()=>{try{P.StatusBar&&P.StatusBar.setStyle({style:mq.matches?'DARK':'LIGHT'})}catch(e){}};
   sb();mq.addEventListener('change',sb);
-  // Beim Zurückkehren in die App: Widget-/Siri-Einträge übernehmen
   try{P.App&&P.App.addListener('resume',async()=>{await mergePending();render()})}catch(e){}
   setInterval(async()=>{if(await mergePending())render()},15000);
-  save();
+  if(S.gc&&P.GameCenter)gcSignIn();
  }
+ setLang(S.lang);setIcon();
  if(!S.intro)$('intro').classList.add('open');
- render();
+ save();render();
  if(NATIVE)try{P.SplashScreen&&P.SplashScreen.hide()}catch(e){}
 }
 boot();
