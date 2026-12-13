@@ -88,6 +88,13 @@ header h1 span{color:var(--ember)}
 .why{overflow:hidden;max-height:0;opacity:0;transition:max-height .3s,opacity .3s;text-align:center}
 .why.show{max-height:180px;opacity:1}
 .why p{margin:6px 0 2px;font-size:13px;color:var(--mute)}
+.fact{display:none;position:relative;margin:10px 0 4px;padding:14px 44px 14px 16px;border-radius:18px;background:var(--card);border:1px solid var(--line);border-inline-start:4px solid var(--ember);animation:fin .35s ease-out}
+.fact.show{display:block}
+@keyframes fin{from{opacity:0;transform:translateY(8px)}}
+.fact small{display:block;font-size:12px;font-weight:600;color:var(--ember)}
+.fact p{margin:4px 0 4px;font-size:15px;line-height:1.45}
+.fact span{font-size:12px;color:var(--ash)}
+.fact button{position:absolute;top:6px;right:6px;width:40px;height:40px;border-radius:12px;font-size:20px;color:var(--mute)}
 </style>
 <div class="wrap">
 <div class="stage" id="stage">
@@ -104,6 +111,12 @@ header h1 span{color:var(--ember)}
   </button>
 </div>
 <div class="chips" id="prods"></div>
+<div class="fact" id="fact" role="status">
+  <small>Wusstest du?</small>
+  <p id="factText"></p>
+  <span id="factSrc"></span>
+  <button id="factX" aria-label="Fakt schliessen">×</button>
+</div>
 <div class="why" id="why">
   <p>Was war der Auslöser?</p>
   <div class="chips" id="whyChips"></div>
@@ -233,6 +246,7 @@ header h1 span{color:var(--ember)}
 <div class="wrap">
 <h2>Erfolge <small id="bdT"></small></h2>
 <div class="badges" id="badges"></div>
+<button class="pill more" id="bdMore"></button>
 </div>
 
 <style>
@@ -306,6 +320,9 @@ textarea{width:100%;height:80px;font:13px/1.4 ui-monospace,monospace;background:
     <div class="row"><label for="gName">Sparziel</label><input id="gName" type="text" maxlength="30"></div>
     <div class="row"><label for="gAmt">Betrag Sparziel (CHF)</label><input id="gAmt" type="number" step="1" min="1" inputmode="decimal"></div>
     <p class="note">Automatisch heisst: dein Schnitt der ersten 7 Tage. Gespart wird an jedem ganzen Tag, an dem du darunter bleibst.</p>
+    <h4>Fakten</h4>
+    <div class="row"><label for="factMode">Fakten beim Anzünden</label><select id="factMode"><option value="normal">Ab und zu</option><option value="rare">Selten</option><option value="off">Aus</option></select></div>
+    <p class="note">«Ab und zu» heisst: etwa bei jeder dritten Zigarette, höchstens alle 30 Minuten. «Selten»: etwa jede siebte, höchstens alle 2 Stunden. Kein Fakt wiederholt sich, bevor du alle 50 gesehen hast.</p>
     <h4>Export</h4>
     <div class="btns"><button class="pill" id="csvDl">CSV herunterladen</button><button class="pill" id="csvCp">CSV kopieren</button></div>
     <h4>Backup</h4>
@@ -346,6 +363,10 @@ function migrate(){
  S.goal=+S.goal||0;S.pauseH=+S.pauseH||2;S.base=+S.base||0;
  if(S.gName==null)S.gName='PS5-Game';S.gAmt=+S.gAmt||79;
  if(!S.got||typeof S.got!=='object')S.got={};
+ if(!['normal','rare','off'].includes(S.factMode))S.factMode='normal';
+ if(!Array.isArray(S.fq))S.fq=[];
+ if(!Array.isArray(S.fs))S.fs=[];
+ S.fl=+S.fl||0;
 }
 migrate();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -375,24 +396,126 @@ const IC={
  star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
  down:'<path d="M3 7l6 6 4-4 8 8M21 11v6h-6"/>',
  leaf:'<path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15M5 19l7-7"/>',
+ book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7M8 11h7"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+ cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 15l2.5 2.5L16 13"/>',
+ tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',
+ half:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none" opacity=".35"/>',
 };
+// Erfolge belohnen nur Pausen, weniger Rauchen, Sparen und Dranbleiben, nie die Menge
 const BD=[
- ['first','Erster Eintrag','Gestartet',st=>st.n>=1,'star'],
+ ['first','Ehrlich gestartet','Erster Eintrag',st=>st.n>=1,'star'],
+ ['t7','1 Woche dabei','Tracking seit 7 Tagen',st=>st.track>=7,'cal'],
+ ['t30','1 Monat dabei','Tracking seit 30 Tagen',st=>st.track>=30,'cal'],
+ ['t100','100 Tage dabei','Tracking seit 100 Tagen',st=>st.track>=100,'cal'],
+ ['tag10','Muster-Sucher','10 Auslöser markiert',st=>st.tagged>=10,'tag'],
+ ['tag50','Selbstkenner','50 Auslöser markiert',st=>st.tagged>=50,'tag'],
  ['p2','2 Std. Pause','Am Stück',st=>st.maxGap>=2*HR,'clock'],
  ['p4','4 Std. Pause','Am Stück',st=>st.maxGap>=4*HR,'clock'],
+ ['p6','6 Std. Pause','Am Stück',st=>st.maxGap>=6*HR,'clock'],
  ['p8','8 Std. Pause','Am Stück',st=>st.maxGap>=8*HR,'clock'],
+ ['p12','12 Std. Pause','Halber Tag',st=>st.maxGap>=12*HR,'clock'],
  ['p24','24 Std. Pause','Ein ganzer Tag',st=>st.maxGap>=24*HR,'clock'],
- ['free','Rauchfreier Tag','Kalendertag ohne',st=>st.free>=1,'leaf'],
+ ['p48','48 Std. Pause','Zwei Tage',st=>st.maxGap>=48*HR,'clock'],
+ ['p72','72 Std. Pause','Drei Tage',st=>st.maxGap>=72*HR,'clock'],
+ ['p168','1 Woche Pause','Sieben Tage am Stück',st=>st.maxGap>=168*HR,'clock'],
+ ['free1','Rauchfreier Tag','Kalendertag ohne',st=>st.free>=1,'leaf'],
+ ['free3','3 rauchfreie Tage','Insgesamt',st=>st.free>=3,'leaf'],
+ ['fr2','2 Tage in Folge','Rauchfrei',st=>st.freeRun>=2,'leaf'],
+ ['fr7','7 Tage in Folge','Rauchfrei',st=>st.freeRun>=7,'leaf'],
  ['lim1','Im Limit','Erster Tag darunter',st=>st.limDays>=1,'shield'],
  ['lim3','3 Tage im Limit','In Folge',st=>st.limBest>=3,'shield'],
  ['lim7','7 Tage im Limit','In Folge',st=>st.limBest>=7,'shield'],
- ['less','Weniger als sonst','Tag unter Normalwert',st=>st.below>=1,'down'],
+ ['lim14','14 Tage im Limit','In Folge',st=>st.limBest>=14,'shield'],
+ ['lim30','30 Tage im Limit','In Folge',st=>st.limBest>=30,'shield'],
+ ['less1','Weniger als sonst','Tag unter Normalwert',st=>st.below>=1,'down'],
+ ['less7','7 gute Tage','Unter Normalwert',st=>st.below>=7,'down'],
+ ['half','Halbiert','Tag mit max. halbem Normalwert',st=>st.half>=1,'half'],
+ ['u5','Unter 5','Ganzer Tag mit weniger als 5',st=>st.under5>=1,'down'],
+ ['late10','Später Start','Erste erst nach 10 Uhr',st=>st.late10>=1,'sun'],
+ ['late12','Rauchfreier Morgen','Erste erst nach 12 Uhr',st=>st.late12>=1,'sun'],
+ ['early','Früher Feierabend','Letzte vor 20 Uhr',st=>st.early>=1,'moon'],
  ['wk','Bessere Woche','Weniger als Vorwoche',st=>st.betterWeek,'down'],
+ ['mon','Besserer Monat','Weniger als Vormonat',st=>st.betterMonth,'down'],
  ['s10','CHF 10 gespart','Sparmodus',st=>st.saved>=10,'coin'],
+ ['s25','CHF 25 gespart','Sparmodus',st=>st.saved>=25,'coin'],
  ['s50','CHF 50 gespart','Sparmodus',st=>st.saved>=50,'coin'],
  ['s100','CHF 100 gespart','Sparmodus',st=>st.saved>=100,'coin'],
+ ['s250','CHF 250 gespart','Sparmodus',st=>st.saved>=250,'coin'],
+ ['s500','CHF 500 gespart','Sparmodus',st=>st.saved>=500,'coin'],
  ['goal','Sparziel erreicht','Geschafft',st=>S.gAmt>0&&st.saved>=S.gAmt,'star'],
+ ['f10','Gut informiert','10 Fakten gelesen',st=>S.fs.length>=10,'book'],
+ ['f25','Wissensdurst','25 Fakten gelesen',st=>S.fs.length>=25,'book'],
+ ['f50','Alle Fakten','Alle 50 gelesen',st=>S.fs.length>=50,'book'],
 ];
+
+// 50 Fakten, Quellen: WHO, BAG, CDC (US-Gesundheitsbehörde), US Surgeon General
+const FACTS=[
+ ['Tabak tötet bis zur Hälfte der Menschen, die ihn konsumieren und nicht aufhören.','WHO'],
+ ['Weltweit sterben jedes Jahr über 7 Millionen Menschen an Tabak, darunter rund 1,6 Millionen Nichtrauchende durch Passivrauch.','WHO'],
+ ['In der Schweiz sterben jedes Jahr rund 9500 Menschen an den Folgen des Rauchens. Das sind etwa 26 pro Tag.','BAG'],
+ ['Wer ein Leben lang raucht, verliert im Schnitt mindestens 10 Lebensjahre.','WHO Europa'],
+ ['Zigarettenrauch enthält über 7000 chemische Stoffe. Hunderte sind giftig, mehr als 70 können Krebs auslösen.','US Surgeon General'],
+ ['Es gibt keine sichere Menge: Auch eine gelegentliche Zigarette und Passivrauch schaden.','US Surgeon General'],
+ ['Rauchen schädigt fast jedes Organ im Körper.','CDC'],
+ ['Rauchen ist für die grosse Mehrheit aller Lungenkrebsfälle verantwortlich.','CDC'],
+ ['In der Schweiz geht rund ein Viertel aller Krebstodesfälle aufs Rauchen zurück.','Bericht an das Parlament'],
+ ['Die Behandlung tabakbedingter Krankheiten kostet die Schweiz rund 3 Milliarden Franken pro Jahr.','BAG'],
+ ['Zusätzlich kosten Arbeitsausfälle durch Rauchen die Schweiz rund 833 Millionen Franken pro Jahr.','BAG'],
+ ['Von den tabakbedingten Todesfällen in der Schweiz gehen 34 % auf Herz-Kreislauf-Krankheiten und 29 % auf Lungenkrebs zurück.','BAG'],
+ ['Rund 15 % aller Todesfälle in der Schweiz werden dem Rauchen zugeschrieben.','Gesundheitsförderung Schweiz'],
+ ['Rauchen ist für jeden vierten Todesfall durch Herz-Kreislauf-Krankheiten verantwortlich.','CDC'],
+ ['Rauchen verengt die Blutgefässe. Rauchende haben ein über 10-mal höheres Risiko für Durchblutungsstörungen in den Beinen.','CDC'],
+ ['Auch Passivrauch verursacht Herzkrankheiten und Schlaganfälle.','CDC'],
+ ['Rauchen erhöht das Risiko für Typ-2-Diabetes.','CDC'],
+ ['Die Stoffe im Tabakrauch erschweren die Kontrolle des Blutzuckers. Rauchende mit Diabetes haben ein höheres Risiko für Herz- und Nierenleiden.','US Surgeon General'],
+ ['Rauchen schwächt das Immunsystem und erhöht das Risiko für rheumatoide Arthritis.','CDC'],
+ ['Rauchen kann Augenkrankheiten verursachen, etwa den grauen Star.','CDC'],
+ ['Rauchen ist eine Hauptursache der chronischen Lungenkrankheit COPD.','CDC'],
+ ['Rauchen verringert die Fruchtbarkeit.','WHO'],
+ ['Rauchen erhöht das Risiko für Erektionsstörungen.','WHO'],
+ ['Rauchen in der Schwangerschaft erhöht das Risiko für Frühgeburt, Totgeburt, tiefes Geburtsgewicht und plötzlichen Kindstod.','CDC'],
+ ['Kinder, die Passivrauch abbekommen, haben häufiger Atemwegsinfekte, Mittelohrentzündungen und Asthmaanfälle.','CDC'],
+ ['Rauchen erhöht das Risiko für Krebs in Mund, Rachen, Speiseröhre, Blase, Bauchspeicheldrüse und Gebärmutterhals.','WHO'],
+ ['Nikotin macht stark abhängig. Heutige Zigaretten bringen es besonders schnell von der Lunge zu Herz und Gehirn.','US Surgeon General'],
+ ['Kohlenmonoxid aus dem Rauch verdrängt Sauerstoff im Blut. 12 Stunden nach der letzten Zigarette ist der Wert wieder normal.','WHO'],
+ ['Schon 20 Minuten nach der letzten Zigarette sinken Puls und Blutdruck.','WHO'],
+ ['24 Stunden nach der letzten Zigarette ist das Nikotin aus dem Blut verschwunden.','WHO'],
+ ['Nach 48 bis 72 Stunden ohne Zigarette erholen sich Geruchs- und Geschmackssinn spürbar.','WHO'],
+ ['10 bis 14 Tage nach dem Aufhören ist die Durchblutung von Zahnfleisch und Zähnen ähnlich wie bei Nichtrauchenden.','WHO'],
+ ['2 bis 12 Wochen nach dem Aufhören verbessern sich Durchblutung und Lungenfunktion.','WHO'],
+ ['1 bis 9 Monate nach dem Aufhören nehmen Husten und Atemnot ab.','WHO'],
+ ['1 bis 2 Jahre nach dem Aufhören sinkt das Herzinfarktrisiko stark.','CDC'],
+ ['Ein Jahr nach dem Aufhören ist das zusätzliche Risiko für koronare Herzkrankheit nur noch halb so hoch.','WHO'],
+ ['5 bis 15 Jahre nach dem Aufhören sinkt das Schlaganfallrisiko auf das Niveau von Nichtrauchenden.','American Cancer Society'],
+ ['10 Jahre nach dem Aufhören ist das Lungenkrebsrisiko etwa halb so hoch wie bei Rauchenden.','WHO'],
+ ['15 Jahre nach dem Aufhören entspricht das Risiko für koronare Herzkrankheit dem von Nichtrauchenden.','WHO'],
+ ['Wer mit etwa 30 aufhört, gewinnt fast 10 Jahre Lebenserwartung zurück.','WHO'],
+ ['Wer mit etwa 40 aufhört, gewinnt im Schnitt 9 Jahre Lebenserwartung zurück.','WHO'],
+ ['Auch mit 50 lohnt es sich: Aufhören bringt im Schnitt rund 6 Jahre Lebenserwartung.','WHO'],
+ ['Aufhören senkt das Risiko für Fehlgeburten, Frühgeburten und Babys mit tiefem Geburtsgewicht.','WHO'],
+ ['Wer aufhört, schützt auch die Kinder im Haushalt vor Asthma und Ohrentzündungen durch Passivrauch.','WHO'],
+ ['Beratung und Medikamente können die Chance, erfolgreich aufzuhören, mehr als verdoppeln.','WHO'],
+ ['Die meisten Rauchenden, die die Risiken kennen, möchten aufhören. Du bist damit nicht allein.','WHO'],
+ ['In der Europäischen WHO-Region sterben jährlich 1,1 Millionen Menschen an Tabak, 153 000 davon durch Passivrauch.','WHO Europa'],
+ ['Auch erhitzte Tabakprodukte setzen giftige Stoffe frei, von denen viele Krebs auslösen können.','WHO'],
+ ['Rauchen führt zu mehr Arztbesuchen, höheren Gesundheitskosten und mehr Fehltagen bei der Arbeit.','CDC'],
+ ['Für den Tabakanbau werden jedes Jahr rund 600 Millionen Bäume gefällt.','WHO'],
+];
+function pickFact(){
+ if(S.factMode==='off')return null;
+ const [p,gap]=S.factMode==='rare'?[0.15,2*HR]:[0.33,30*6e4];
+ if(Date.now()-S.fl<gap||Math.random()>p)return null;
+ if(!S.fq.length){S.fq=FACTS.map((_,i)=>i);for(let i=S.fq.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[S.fq[i],S.fq[j]]=[S.fq[j],S.fq[i]]}}
+ const i=S.fq.shift();S.fl=Date.now();if(!S.fs.includes(i))S.fs.push(i);return i;
+}
+let factT;
+function showFact(i){
+ $('factText').textContent=FACTS[i][0];$('factSrc').textContent='Quelle: '+FACTS[i][1];
+ const f=$('fact');f.classList.remove('show');void f.offsetWidth;f.classList.add('show');
+ clearTimeout(factT);factT=setTimeout(()=>f.classList.remove('show'),25000);
+}
 
 function stats(){
  const now=Date.now(),t0=dayStart(now),ev=S.ev,n=ev.length;
@@ -428,10 +551,21 @@ function stats(){
  st.saved=sv;st.below=below;
  const w1=sumRange(addDays(wk,-7),wk)[0],w2=sumRange(addDays(wk,-14),addDays(wk,-7))[0];
  st.betterWeek=st.first<=addDays(wk,-14)&&w1<w2;
+ const m1=new Date(td.getFullYear(),td.getMonth()-1,1).getTime(),m2=new Date(td.getFullYear(),td.getMonth()-2,1).getTime();
+ st.betterMonth=st.first<=m2&&sumRange(m1,mo)[0]<sumRange(m2,m1)[0];
+ st.track=n?Math.round((t0-st.first)/DAY)+1:0;
+ st.tagged=ev.filter(e=>e[2]).length;
+ // Tagesdetails: erste/letzte Zigarette pro ganzem Tag
+ const fl=new Map();for(const e of ev){const k=dayStart(e[0]);if(k>=t0)continue;const h=new Date(e[0]).getHours();const o=fl.get(k);if(!o)fl.set(k,[h,h]);else o[1]=h}
+ let fr=0,frb=0,u5=0,half=0;
+ for(const[k,o]of days){if(!o.n){fr++;frb=Math.max(frb,fr)}else fr=0;if(o.n<5)u5++;if(b&&k>=b.from&&o.n<=b.n/2)half++}
+ st.freeRun=frb;st.under5=u5;st.half=half;
+ let l10=0,l12=0,er=0;for(const[,o]of fl){if(o[0]>=10)l10++;if(o[0]>=12)l12++;if(o[1]<20)er++}
+ st.late10=l10;st.late12=l12;st.early=er;
  return st;
 }
 
-let R='14',initial=true;
+let R='14',initial=true,bdAll=false;
 function render(){
  const st=stats();
  countTo($('total'),st.total);
@@ -468,7 +602,9 @@ function render(){
  const fresh=[];
  for(const b of BD)if(!S.got[b[0]]&&b[3](st)){S.got[b[0]]=Date.now();fresh.push(b[1])}
  if(fresh.length){save();if(!initial)toast('Erfolg freigeschaltet: '+fresh[0])}
- $('badges').innerHTML=BD.map(b=>`<div class="bd${S.got[b[0]]?' on':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[b[4]]}</svg><strong>${b[1]}</strong><span>${b[2]}</span></div>`).join('');
+ const sorted=BD.filter(b=>S.got[b[0]]).sort((a,c)=>S.got[c[0]]-S.got[a[0]]).concat(BD.filter(b=>!S.got[b[0]]));
+ $('badges').innerHTML=(bdAll?sorted:sorted.slice(0,9)).map(b=>`<div class="bd${S.got[b[0]]?' on':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[b[4]]}</svg><strong>${b[1]}</strong><span>${b[2]}</span></div>`).join('');
+ $('bdMore').textContent=bdAll?'Weniger anzeigen':`Alle ${BD.length} Erfolge anzeigen`;
  $('bdT').textContent=`${BD.filter(b=>S.got[b[0]]).length} von ${BD.length}`;
  // Hochrechnung & Gegenwert
  $('projY').textContent=chf(st.avgC*365)+' / Jahr';
@@ -547,12 +683,16 @@ function showWhy(){$('why').classList.add('show');clearTimeout(whyT);whyT=setTim
 $('whyChips').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b||!S.ev.length)return;S.ev[S.ev.length-1][2]=b.dataset.t;save();hideWhy();render();toast('Auslöser: '+b.dataset.t)});
 
 $('light').addEventListener('click',()=>{
- const p=prod();S.ev.push([Date.now(),p.price,null,p.id]);save();fx();render();showWhy();
+ const p=prod();S.ev.push([Date.now(),p.price,null,p.id]);
+ const fi=pickFact();save();fx();render();showWhy();
+ if(fi!=null)showFact(fi);
  const n=S.ev.filter(e=>e[0]>=dayStart(Date.now())).length;
  if(S.goal>0&&n===S.goal+1)toast('Tageslimit von '+S.goal+' überschritten');
 });
 $('undo').addEventListener('click',()=>{if(!S.ev.length)return;S.ev.pop();save();hideWhy();render();toast('Letzter Eintrag entfernt')});
 $('prods').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;S.active=b.dataset.p;save();render()});
+$('factX').addEventListener('click',()=>{clearTimeout(factT);$('fact').classList.remove('show')});
+$('bdMore').addEventListener('click',()=>{bdAll=!bdAll;render()});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;R=b.dataset.r;for(const x of $('tabs').children)x.classList.toggle('on',x===b);chart(stats())});
 
 // Sheets
@@ -565,7 +705,7 @@ function renderProds(){
  $('plist').innerHTML=S.products.map(p=>`<div class="prow" data-id="${esc(p.id)}"><input type="text" data-f="name" value="${esc(p.name)}" maxlength="24" aria-label="Name"><input type="number" data-f="price" step="0.05" min="0" inputmode="decimal" value="${p.price.toFixed(2)}" aria-label="Preis in CHF"><button class="x" data-f="del" aria-label="Marke entfernen"${S.products.length<2?' disabled':''}>×</button></div>`).join('');
 }
 $('openSet').addEventListener('click',()=>{
- renderProds();$('goal').value=S.goal;$('pauseH').value=S.pauseH;$('base').value=S.base;$('gName').value=S.gName;$('gAmt').value=S.gAmt;$('io').value='';
+ renderProds();$('goal').value=S.goal;$('pauseH').value=S.pauseH;$('base').value=S.base;$('gName').value=S.gName;$('gAmt').value=S.gAmt;$('factMode').value=S.factMode;$('io').value='';
  openSheet('sheet');
 });
 $('plist').addEventListener('change',e=>{
@@ -585,6 +725,7 @@ num('goal',v=>S.goal=Math.max(0,parseInt(v)||0));
 num('pauseH',v=>S.pauseH=Math.max(0.5,parseFloat(v)||2));
 num('base',v=>S.base=Math.max(0,parseFloat(v)||0));
 num('gAmt',v=>S.gAmt=Math.max(1,parseFloat(v)||79));
+$('factMode').addEventListener('change',e=>{S.factMode=e.target.value;save()});
 $('gName').addEventListener('change',e=>{S.gName=e.target.value.trim()||'Sparziel';save();render()});
 
 function csv(){

@@ -1,5 +1,5 @@
 // Offline-Modus: zuerst Netz (damit Updates sofort ankommen), sonst Cache
-const CACHE = 'rauchkonto-v2';
+const CACHE = 'rauchkonto-v3';
 
 self.addEventListener('install', e => {
   self.skipWaiting();
